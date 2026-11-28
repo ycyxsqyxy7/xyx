@@ -50,7 +50,7 @@ h1 span{background:linear-gradient(100deg,#fff,#f0d9a8 55%,#d7b26a);-webkit-back
 
 /* 布局 */
 .grid{display:grid;gap:16px;grid-template-columns:minmax(0,1.38fr) minmax(330px,.86fr);
-  grid-template-areas:"picker diag" "rec diag" "ban diag" "rules diag";align-items:start}
+  grid-template-areas:"picker diag" "rec diag" "combo diag" "ban diag" "rules diag";align-items:start}
 .panel{
   background:linear-gradient(158deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 42%,rgba(255,255,255,.02));
   border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;
@@ -105,6 +105,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
     linear-gradient(160deg,var(--c,#567),#101622 85%);
   border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);flex:none}
 .av.sm{width:30px;height:30px;border-radius:9px;font-size:12.5px}
+.av.xs{width:20px;height:20px;border-radius:50%;font-size:10px;flex:none}
 .av.lg{width:44px;height:44px;border-radius:13px;font-size:17px}
 .c-坦克{--c:#4d7fbf}.c-战士{--c:#c97a4e}.c-刺客{--c:#8f6bd0}
 .c-法师{--c:#c4639c}.c-射手{--c:#c9a353}.c-辅助{--c:#4eae92}
@@ -215,6 +216,22 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 .ban-card .rec-sc b{color:#e0796a}
 .ban-tag{align-self:flex-start;font-size:10px;color:#f0a79a;border:1px solid rgba(224,121,106,.3);background:rgba(224,121,106,.08);padding:3px 9px;border-radius:6px;letter-spacing:.05em}
 .wc.bad{color:#f0a79a;background:rgba(224,121,106,.1);border-color:rgba(224,121,106,.22)}
+.combo-list{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.combo-card{gap:8px}
+.combo-list.single{grid-template-columns:1fr}
+.combo-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.combo-head h3{margin:0;font-size:14px;font-weight:750;letter-spacing:.02em}
+.ctype{font-size:9.5px;color:#b7ccff;border:1px solid rgba(122,167,255,.28);background:rgba(122,167,255,.08);padding:2px 6px;border-radius:4px}
+.cscore{margin-left:auto;font-size:17px;font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums}
+.cscore i{font-style:normal;font-size:9px;color:var(--dim);font-weight:400;margin-left:4px}
+.combo-heroes{display:flex;flex-wrap:wrap;gap:6px}
+.combo-heroes .ch{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:11px;color:var(--muted)}
+.combo-heroes .ch.in{border-color:rgba(95,211,176,.3);background:rgba(95,211,176,.08);color:#9fe6d2}
+.combo-heroes .ch.in::after{content:"已选";font-size:9px;color:#6fae9d}
+.combo-effect{font-size:10.5px;color:var(--gold);letter-spacing:.02em}
+.combo-why{margin:0;font-size:11px;color:#9aa5b8;line-height:1.65}
+.combo-bans{font-size:10px;color:var(--dim);border-top:1px dashed var(--line);padding-top:7px;line-height:1.5}
+.combo-bans b{color:#f0a79a;font-weight:600}
 .rec-empty{border:1px dashed rgba(255,255,255,.12);border-radius:12px;padding:26px 18px;text-align:center;color:var(--dim);font-size:12px;line-height:1.8}
 .rec-empty b{color:var(--gold);font-weight:600}
 
@@ -245,11 +262,12 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.0
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media (max-width:920px){
-  .grid{grid-template-columns:1fr;grid-template-areas:"picker" "diag" "rec" "ban" "rules"}
+  .grid{grid-template-columns:1fr;grid-template-areas:"picker" "diag" "rec" "combo" "ban" "rules"}
   .diag{position:static}
   .top{align-items:flex-start;flex-direction:column;gap:10px}
   h1{font-size:25px}
   .rec-list{grid-template-columns:1fr}
+  .combo-list{grid-template-columns:1fr}
   .shell{padding:22px 14px 44px}
   .note{display:none}
   .panel-head h2{font-size:14px}
@@ -318,9 +336,17 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.0
       <div class="rec-list" id="recList"></div>
     </section>
 
+    <section class="panel" style="grid-area:combo">
+      <div class="panel-head">
+        <h2>③ 推荐搭配</h2>
+        <span class="note" id="comboNote">按附件固定搭配表匹配</span>
+      </div>
+      <div class="combo-list" id="comboList"></div>
+    </section>
+
     <section class="panel" style="grid-area:ban">
       <div class="panel-head">
-        <h2>③ 推荐禁用</h2>
+        <h2>④ 推荐禁用</h2>
         <span class="note" id="banNote">选人后按己方弱点给出禁人建议</span>
       </div>
       <div class="rec-list" id="banList"></div>
@@ -378,16 +404,15 @@ footer{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.0
   </main>
 
   <footer>
-    <span>数据依据：附件英雄表（128 个形态）与《阵容选择的规则》；评分是按底线框架做的启发式估算，仅供参考。</span>
+    <span>数据依据：附件英雄表（128 个形态）、固定搭配表与《阵容选择的规则》；评分是按底线框架做的启发式估算，仅供参考。</span>
     <span>单文件离线页面 · 无外部依赖</span>
   </footer>
 </div>
 <div id="toast"></div>
 <script>
+const HEROES = [{"name":"元流之子（坦克）","champ":"元流之子","main":"坦克","sub":"先锋坦克","note":"称号“止戈之道”，连环击飞与团控承伤，可走对抗路或坦野","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":[],"power":11340},{"name":"元流之子（法师）","champ":"元流之子","main":"法师","sub":"炮台法师","note":"称号“万妙之心”，远程消耗与持续法术输出","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":11163},{"name":"元流之子（射手）","champ":"元流之子","main":"射手","sub":"灵巧射手","note":"称号“沉舟之志”，兼具呆射手长与游射滑步位移、浮空机制，偏全能型射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"],"power":13694},{"name":"元流之子（辅助）","champ":"元流之子","main":"辅助","sub":"增益辅助","note":"称号“守望之诺”，团队增益与回复，功能性游走","lanes":["辅助"],"front":0.2,"cc":0.4,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复"],"power":12828},{"name":"元流之子（刺客）","champ":"元流之子","main":"刺客","sub":"游斗刺客","note":"称号“破局之识”，高频位移切入，拉扯收割型打野","lanes":["打野"],"front":0.1,"cc":0.2,"engage":0.3,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"],"power":11297},{"name":"李信（光信/统御）","champ":"李信","main":"战士","sub":"重炮射手","note":"远程剑气Poke与范围爆发，依赖技能距离把控，可走发育路或对抗路","lanes":["对抗路","发育路"],"front":0.25,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[],"power":13255},{"name":"李信（暗信/狂暴）","champ":"李信","main":"战士","sub":"狂战士","note":"近战带线牵制、免控回复与持续普攻，单带运营核心","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":1,"core":0.8,"frag":false,"strong":false,"tags":["回复","带线"],"power":13255},{"name":"亚瑟","champ":"亚瑟","main":"战士","sub":"重装战士","note":"沉默与持续消耗，正面缠斗型基础战士","lanes":["对抗路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["沉默"],"power":12523},{"name":"项羽","champ":"项羽","main":"坦克","sub":"守护坦克","note":"反手推控与承伤，保护阵型为主","lanes":["对抗路"],"front":1.0,"cc":0.6,"engage":0.45,"peel":1,"dmg":"物理","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":[],"power":12424},{"name":"廉颇","champ":"廉颇","main":"坦克","sub":"先锋坦克","note":"连环控制与霸体开团，先手承伤","lanes":["对抗路","辅助"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":["开团"],"power":11840},{"name":"白起","champ":"白起","main":"坦克","sub":"先锋坦克","note":"嘲讽强开，承伤与团控一体","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":[],"power":12005},{"name":"庄周","champ":"庄周","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"群体解控与免伤，反手保护型","lanes":["辅助","对抗路"],"front":0.7,"cc":0.2,"engage":0.4,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["解控","免伤"],"power":10179},{"name":"刘禅","champ":"刘禅","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"推塔干扰与连环控制，保护与推进兼备","lanes":["辅助"],"front":1.0,"cc":0.8,"engage":0.7,"peel":1,"dmg":"法术","wave":0.6,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["推进"],"power":11639},{"name":"张飞","champ":"张飞","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"护盾保人与变身反开，守护属性突出","lanes":["辅助"],"front":1.0,"cc":0.75,"engage":0.85,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["护盾"],"power":12883},{"name":"牛魔","champ":"牛魔","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"被动双抗与反手大控，保护型前排","lanes":["辅助"],"front":1.0,"cc":0.75,"engage":0.8,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":[],"power":11883},{"name":"程咬金","champ":"程咬金","main":"坦克","sub":"狂战士","note":"带线牵制与高额回复，持续作战型坦边","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":1,"core":0.8,"frag":false,"strong":false,"tags":["回复","带线"],"power":10771},{"name":"东皇太一","champ":"东皇太一","main":"坦克/法师","sub":"守护坦克/进攻辅助","note":"大招压制强开，同时具备反手保C能力","lanes":["辅助","对抗路"],"front":1.0,"cc":1.0,"engage":0.9,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["压制"],"power":10931},{"name":"太乙真人","champ":"太乙真人","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"复活与加钱机制，守护核心的战术型坦辅","lanes":["辅助"],"front":0.9,"cc":0.75,"engage":0.55,"peel":1.0,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["复活"],"power":12877},{"name":"钟馗","champ":"钟馗","main":"坦克/法师","sub":"控场法师/进攻辅助","note":"钩子先手，远距离控制创造团战机会","lanes":["辅助","中路"],"front":0.35,"cc":1.0,"engage":1,"peel":0.45,"dmg":"法术","wave":0.7,"split":0.2,"core":0.0,"frag":false,"strong":false,"tags":[],"power":11938},{"name":"苏烈","champ":"苏烈","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"被动复活与连环控制，可反手可先手","lanes":["辅助","对抗路"],"front":1.0,"cc":0.8,"engage":0.9,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["复活"],"power":13518},{"name":"夏侯惇","champ":"夏侯惇","main":"坦克/战士","sub":"先锋坦克","note":"全能型坦边，兼具承伤、控制与一定输出","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.3,"frag":false,"strong":false,"tags":[],"power":12218},{"name":"吕布","champ":"吕布","main":"坦克/战士","sub":"重装战士","note":"真实伤害与附魔机制，正面站场型重装","lanes":["对抗路"],"front":0.85,"cc":0.45,"engage":0.8,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["真伤"],"power":11669},{"name":"猪八戒","champ":"猪八戒","main":"坦克","sub":"先锋坦克","note":"回血承伤与地形控制，前排搅局者","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.3,"frag":false,"strong":false,"tags":[],"power":11883},{"name":"蒙恬","champ":"蒙恬","main":"坦克/战士","sub":"先锋坦克/重装战士","note":"防御姿态正面抗压，也可先手开团","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":0.95,"peel":0.4,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["开团"],"power":12597},{"name":"阿古朵","champ":"阿古朵","main":"坦克/打野","sub":"先锋坦克","note":"召唤物推进与承伤，野区节奏型坦系打野","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.75,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":["推进"],"power":12688},{"name":"戈娅","champ":"戈娅","main":"坦克/射手","sub":"重炮射手","note":"沙舟机动与持续消耗，输出模式偏重炮型","lanes":["发育路"],"front":0.15,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[],"power":13353},{"name":"大司命","champ":"大司命","main":"坦克/战士","sub":"先锋坦克/刺杀战士","note":"斩杀机制与近身缠斗，可承伤也可切入","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":true,"tags":[],"power":12285},{"name":"赵云","champ":"赵云","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"七进七出与稳定击飞，半肉切入型","lanes":["打野","对抗路"],"front":0.3,"cc":0.8,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":true,"tags":[],"power":13097},{"name":"花木兰","champ":"花木兰","main":"战士","sub":"刺杀战士","note":"轻剑沉默重剑霸体，高操作刺杀型战边","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["沉默"],"power":12688},{"name":"铠","champ":"铠","main":"战士","sub":"重装战士/刺杀战士","note":"大招格挡承伤，也可开大切入后排","lanes":["对抗路","打野"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["格挡"],"power":12340},{"name":"老夫子","champ":"老夫子","main":"战士","sub":"狂战士","note":"捆绑单挑与免伤，持续站撸型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["免伤"],"power":12523},{"name":"曹操","champ":"曹操","main":"战士","sub":"狂战士","note":"三段位移与高额吸血，持续作战型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["位移"],"power":13383},{"name":"宫本武藏","champ":"宫本武藏","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"锁定击飞与一技能格挡，切入型战士","lanes":["打野","对抗路"],"front":0.3,"cc":0.8,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":["格挡"],"power":11952},{"name":"关羽","champ":"关羽","main":"战士","sub":"重装战士/冲锋战士","note":"冲锋姿态强开团，也可正面承压","lanes":["对抗路"],"front":0.85,"cc":0.8,"engage":1.0,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["开团"],"power":13304},{"name":"马超","champ":"马超","main":"战士","sub":"刺杀战士","note":"高速拉扯与强化普攻，机动型战边","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":[],"power":13914},{"name":"曜","champ":"曜","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"星削机制与多段位移，灵活拉扯型","lanes":["打野","对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":["位移"],"power":11694},{"name":"狂铁","champ":"狂铁","main":"战士","sub":"狂战士","note":"能量强化与护盾回复，近身持续压制","lanes":["对抗路"],"front":0.5,"cc":0.8,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["压制","回复","护盾"],"power":13091},{"name":"孙策","champ":"孙策","main":"战士","sub":"冲锋战士","note":"开船远程先手，强力开团型战边","lanes":["对抗路"],"front":0.6,"cc":0.8,"engage":1.0,"peel":0.2,"dmg":"物理","wave":0.6,"split":0.5,"core":0.5,"frag":false,"strong":false,"tags":["开团"],"power":11901},{"name":"云中君","champ":"云中君","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"飞行无视地形，拉扯切入型打野","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":11163},{"name":"澜","champ":"澜","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"潜水突进与收割刷新，游斗收割型","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":11840},{"name":"夏洛特","champ":"夏洛特","main":"战士","sub":"刺杀战士","note":"七星光芒剑与免伤，连招切入型","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["免伤"],"power":13213},{"name":"司空震","champ":"司空震","main":"战士/法师","sub":"狂战士/炮台法师","note":"雷霆普攻持续输出，可对抗路可中路","lanes":["对抗路","中路"],"front":0.5,"cc":0.35,"engage":0.4,"peel":0.2,"dmg":"混合","wave":0.85,"split":0.9,"core":0.8,"frag":false,"strong":true,"tags":[],"power":13499},{"name":"镜","champ":"镜","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"镜像换位与碎片爆发，高机动刺杀","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":13792},{"name":"橘右京","champ":"橘右京","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"居合拔刀与远程消耗，刺客型战边","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12060},{"name":"杨戬","champ":"杨戬","main":"战士","sub":"狂战士","note":"真实伤害与回复，近身缠斗型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["真伤","回复"],"power":12328},{"name":"达摩","champ":"达摩","main":"战士","sub":"狂战士/刺杀战士","note":"上墙控制与连招爆发，可站撸可切入","lanes":["对抗路","打野"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":[],"power":12560},{"name":"刘备","champ":"刘备","main":"战士","sub":"狂战士","note":"贴脸霰弹与护盾，近身持续输出","lanes":["打野","对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["护盾"],"power":11706},{"name":"蚩奼","champ":"蚩奼","main":"战士","sub":"狂战士/冲锋战士","note":"调整后偏持续输出与正面作战","lanes":["对抗路"],"front":0.6,"cc":0.8,"engage":1.0,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":[],"power":13402},{"name":"盘古","champ":"盘古","main":"战士","sub":"狂战士","note":"缴械机制与流血，克制普攻型英雄","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["缴械"],"power":11389},{"name":"亚连","champ":"亚连","main":"战士","sub":"重装战士/刺杀战士","note":"双剑连击与免伤，可正面可切入","lanes":["对抗路","打野"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["免伤"],"power":11796},{"name":"影","champ":"影","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"高机动近身爆发，切入型战士","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":13170},{"name":"裴擒虎","champ":"裴擒虎","main":"刺客/战士","sub":"游斗刺客/刺杀战士","note":"人虎双形态切换，前期节奏型","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":13518},{"name":"雅典娜","champ":"雅典娜","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"枪盾连刺与免控突进，切入型","lanes":["打野","对抗路"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":11663},{"name":"弗洛伦","champ":"弗洛伦","main":"战士","sub":"刺杀战士","note":"多段位移对抗路战士，机动切入型","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["位移"],"power":null},{"name":"阿轲","champ":"阿轲","main":"刺客","sub":"爆发刺客","note":"背刺暴击与刷新机制，收割型刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":[],"power":11151},{"name":"娜可露露","champ":"娜可露露","main":"刺客","sub":"爆发刺客","note":"鹰眼标记与百分比伤害，瞬间爆发","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":[],"power":11383},{"name":"兰陵王","champ":"兰陵王","main":"刺客","sub":"爆发刺客","note":"隐身先手与单体爆发，脆皮威胁","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.65,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":["隐身"],"power":11023},{"name":"孙悟空","champ":"孙悟空","main":"刺客/战士","sub":"爆发刺客/刺杀战士","note":"暴击强化普攻，简单直接的爆发切入","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12639},{"name":"韩信","champ":"韩信","main":"刺客","sub":"爆发刺客/游斗刺客","note":"多段位移与挑飞，节奏型游斗刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"],"power":12609},{"name":"李白","champ":"李白","main":"刺客","sub":"爆发刺客/游斗刺客","note":"不可选中与解锁大招，拉扯消耗型","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12145},{"name":"百里玄策","champ":"百里玄策","main":"刺客","sub":"爆发刺客/游斗刺客","note":"钩镰拉扯与狂化收割，节奏型刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12395},{"name":"元歌","champ":"元歌","main":"刺客","sub":"爆发刺客/刺杀战士","note":"傀儡操控与本体换位，高操作刺杀","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":13286},{"name":"司马懿","champ":"司马懿","main":"刺客/法师","sub":"游斗刺客/突袭法师","note":"灵体切入与法术爆发，法刺型打野/中单","lanes":["打野","中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":11980},{"name":"露娜","champ":"露娜","main":"战士/刺客","sub":"游斗刺客/刺杀战士","note":"月下无限连，高机动法系拉扯","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"法术","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12597},{"name":"暃","champ":"暃","main":"刺客","sub":"游斗刺客","note":"上墙机制与远程消耗，地形型刺客","lanes":["打野"],"front":0.1,"cc":0.2,"engage":0.3,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12584},{"name":"周瑜","champ":"周瑜","main":"法师","sub":"阵地法师","note":"火区蔓延与持续灼烧，阵地压制","lanes":["中路"],"front":0.15,"cc":0.5,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["压制"],"power":11175},{"name":"嫦娥","champ":"嫦娥","main":"法师","sub":"阵地法师","note":"法力护盾与近身爆发，法坦型阵地","lanes":["中路","打野"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["护盾"],"power":13335},{"name":"弈星","champ":"弈星","main":"法师","sub":"阵地法师","note":"棋盘封锁与区域控制，阵地型","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[],"power":12426},{"name":"扁鹊","champ":"扁鹊","main":"法师","sub":"阵地法师","note":"毒层叠加与持续伤害，阵地消耗","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":true,"tags":[],"power":11962},{"name":"海诺","champ":"海诺","main":"法师/战士","sub":"阵地法师/重装战士","note":"远程消耗与近战承伤双形态","lanes":["中路","对抗路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"混合","wave":0.95,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":[],"power":12584},{"name":"米莱狄","champ":"米莱狄","main":"法师","sub":"阵地法师","note":"机械仆从推进，阵地型法师","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":1,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["推进"],"power":10498},{"name":"王维","champ":"王维","main":"法师","sub":"阵地法师","note":"水墨领域持续伤害与减速，区域控制","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[],"power":13310},{"name":"张良","champ":"张良","main":"法师","sub":"控场法师","note":"大招压制，单体强控型中单/辅助","lanes":["中路","辅助"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["压制"],"power":11096},{"name":"王昭君","champ":"王昭君","main":"法师","sub":"控场法师/战术辅助","note":"冰冻与大范围减速，可中可辅","lanes":["中路","辅助"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.7,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[],"power":10972},{"name":"甄姬","champ":"甄姬","main":"法师","sub":"控场法师","note":"弹射冰冻与水球控制，团控型","lanes":["中路"],"front":0.2,"cc":1,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[],"power":12243},{"name":"女娲","champ":"女娲","main":"法师","sub":"控场法师/炮台法师","note":"矩阵封锁与超远程支援，控场+炮台","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":13658},{"name":"金蝉","champ":"金蝉","main":"法师","sub":"控场法师","note":"紧箍限制位移，功能型控制法师","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["位移"],"power":10870},{"name":"杨玉环","champ":"杨玉环","main":"法师","sub":"控场法师","note":"眩晕与团队回复，功能型中单","lanes":["中路"],"front":0.2,"cc":0.8,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["回复"],"power":13011},{"name":"墨子","champ":"墨子","main":"法师","sub":"控场法师/进攻辅助","note":"远程炮击与大招群控，可中可辅","lanes":["中路","辅助"],"front":0.35,"cc":1.0,"engage":0.6,"peel":0.45,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[],"power":12627},{"name":"不知火舞","champ":"不知火舞","main":"法师/刺客","sub":"突袭法师","note":"扇子消耗与连招切入，法刺型中单","lanes":["中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[],"power":12783},{"name":"上官婉儿","champ":"上官婉儿","main":"法师/刺客","sub":"突袭法师","note":"飞天不可选中，法刺型切入","lanes":["中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[],"power":12255},{"name":"貂蝉","champ":"貂蝉","main":"法师/刺客","sub":"突袭法师/刺杀战士","note":"真实伤害与高频位移，持续法刺","lanes":["中路"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"混合","wave":0.6,"split":0.8,"core":0.85,"frag":false,"strong":false,"tags":["真伤","位移"],"power":12570},{"name":"干将莫邪","champ":"干将莫邪","main":"法师","sub":"炮台法师","note":"飞剑交汇，超远距离爆发炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":11883},{"name":"沈梦溪","champ":"沈梦溪","main":"法师","sub":"炮台法师","note":"炸弹存储与远程支援，炮台型","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":13438},{"name":"嬴政","champ":"嬴政","main":"法师","sub":"炮台法师","note":"飞剑扫射与超远大招，远程压制","lanes":["中路"],"front":0,"cc":0.3,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":["压制"],"power":11474},{"name":"小乔","champ":"小乔","main":"法师","sub":"炮台法师","note":"扇子消耗与击飞，中距离爆发","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":13066},{"name":"安琪拉","champ":"安琪拉","main":"法师","sub":"炮台法师","note":"火球眩晕与大招激光，爆发型炮台","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":12017},{"name":"妲己","champ":"妲己","main":"法师","sub":"炮台法师","note":"锁定爆发与简单连招，单体炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":11212},{"name":"姜子牙","champ":"姜子牙","main":"法师","sub":"炮台法师","note":"远程波与降防，功能型炮台","lanes":["中路","辅助"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":10663},{"name":"武则天","champ":"武则天","main":"法师","sub":"炮台法师","note":"全图大招与连环控制，远程支援","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[],"power":12432},{"name":"诸葛亮","champ":"诸葛亮","main":"法师","sub":"炮台法师/突袭法师","note":"远程消耗与收割刷新，可炮台可切入","lanes":["中路"],"front":0.1,"cc":0.35,"engage":0.45,"peel":0,"dmg":"法术","wave":0.85,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[],"power":13268},{"name":"海月","champ":"海月","main":"法师","sub":"炮台法师","note":"幻境单挑与远程消耗，阵地型炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":true,"tags":[],"power":12279},{"name":"西施","champ":"西施","main":"法师","sub":"控场法师","note":"牵引控制，功能型节奏中单","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[],"power":12554},{"name":"高渐离","champ":"高渐离","main":"法师","sub":"阵地法师/突袭法师","note":"大招免伤与近身AOE，团战型法核","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.45,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.85,"frag":false,"strong":false,"tags":["免伤"],"power":12224},{"name":"梦奇","champ":"梦奇","main":"法师/战士","sub":"阵地法师/重装战士","note":"质量机制，AP消耗或AD承伤","lanes":["对抗路","中路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"混合","wave":0.95,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":[],"power":11157},{"name":"芈月","champ":"芈月","main":"法师","sub":"阵地法师","note":"链子吸血与无法选中，线霸型法坦","lanes":["对抗路","中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[],"power":12231},{"name":"洛里昂","champ":"洛里昂","main":"法师","sub":"阵地法师","note":"区域型法术压制","lanes":["中路"],"front":0.15,"cc":0.8,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["压制"],"power":null},{"name":"后羿","champ":"后羿","main":"射手","sub":"连珠射手","note":"分裂箭与高攻速持续输出，呆射代表","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[],"power":12285},{"name":"鲁班七号","champ":"鲁班七号","main":"射手","sub":"连珠射手","note":"扫射百分比伤害，高输出无位移","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":["位移"],"power":11694},{"name":"狄仁杰","champ":"狄仁杰","main":"射手","sub":"连珠射手","note":"令牌解控与持续普攻，自保型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["解控"],"power":12157},{"name":"虞姬","champ":"虞姬","main":"射手","sub":"连珠射手","note":"二技能物理免疫，抗压型连珠射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12560},{"name":"艾琳","champ":"艾琳","main":"射手","sub":"灵巧射手","note":"法术伤害与机动拉扯，灵巧型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"法术","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":12688},{"name":"李元芳","champ":"李元芳","main":"射手/刺客","sub":"连珠射手/爆发刺客","note":"标记爆发与位移，可发育可打野","lanes":["发育路","打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"],"power":11704},{"name":"成吉思汗","champ":"成吉思汗","main":"射手","sub":"连珠射手","note":"草丛加速与视野，节奏型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["视野"],"power":null},{"name":"黄忠","champ":"黄忠","main":"射手","sub":"连珠射手","note":"架炮超远射程，阵地型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[],"power":12456},{"name":"伽罗","champ":"伽罗","main":"射手","sub":"连珠射手","note":"超远射程与减速，远程持续压制","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":["压制"],"power":11175},{"name":"莱西奥","champ":"莱西奥","main":"射手","sub":"连珠射手","note":"烟雾弹与空中射击，持续输出型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":13030},{"name":"苍","champ":"苍","main":"射手","sub":"连珠射手","note":"狼魂机制与持续伤害","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[],"power":13011},{"name":"敖隐","champ":"敖隐","main":"射手","sub":"连珠射手","note":"无法选中与控制回血，技能型持续输出","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":true,"tags":[],"power":13975},{"name":"卢雅那","champ":"卢雅那","main":"射手","sub":"连珠射手","note":"环刃追踪与致盲机制，后期持续伤害突出","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[],"power":12310},{"name":"孙尚香","champ":"孙尚香","main":"射手","sub":"重炮射手","note":"翻滚强化炮击，单次爆发型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[],"power":12975},{"name":"百里守约","champ":"百里守约","main":"射手","sub":"重炮射手","note":"狙击消耗与视野，超远重炮型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":true,"strong":true,"tags":["视野"],"power":13304},{"name":"蒙犽","champ":"蒙犽","main":"射手","sub":"重炮射手","note":"机枪扫射与导弹支援，火力压制型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":true,"strong":false,"tags":["压制"],"power":11743},{"name":"公孙离","champ":"公孙离","main":"射手","sub":"灵巧射手","note":"纸伞换位，最高机动性射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[],"power":13524},{"name":"马可波罗","champ":"马可波罗","main":"射手","sub":"灵巧射手","note":"位移与真实伤害，灵活消耗型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["真伤","位移"],"power":12224},{"name":"蔡文姬","champ":"蔡文姬","main":"辅助","sub":"守护辅助/增益辅助","note":"群体回复与双抗增益，保护型奶辅","lanes":["辅助"],"front":0.2,"cc":0.5,"engage":0.2,"peel":1,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复"],"power":10413},{"name":"孙膑","champ":"孙膑","main":"辅助","sub":"战术辅助","note":"加速与时光倒流，运营型战术辅助","lanes":["辅助"],"front":0.2,"cc":0.3,"engage":0.5,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[],"power":10889},{"name":"大乔","champ":"大乔","main":"辅助","sub":"战术辅助","note":"传送与召唤，体系型战术核心","lanes":["辅助"],"front":0.15,"cc":0.25,"engage":0.4,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[],"power":13298},{"name":"鬼谷子","champ":"鬼谷子","main":"辅助","sub":"进攻辅助","note":"群体隐身与拉扯，强开团型","lanes":["辅助"],"front":0.3,"cc":0.85,"engage":1.0,"peel":0.45,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["隐身","开团"],"power":11541},{"name":"瑶","champ":"瑶","main":"辅助","sub":"增益辅助","note":"附身护盾，单体增益型","lanes":["辅助"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["护盾"],"power":11718},{"name":"明世隐","champ":"明世隐","main":"辅助","sub":"增益辅助","note":"链子属性加成，挂件型增益","lanes":["辅助"],"front":0.15,"cc":0.3,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[],"power":9309},{"name":"盾山","champ":"盾山","main":"辅助","sub":"进攻辅助/守护辅助","note":"举盾格挡与二闪开团，攻守兼备","lanes":["辅助"],"front":0.8,"cc":0.85,"engage":1.0,"peel":1.0,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["格挡","开团"],"power":12780},{"name":"鲁班大师","champ":"鲁班大师","main":"辅助","sub":"进攻辅助","note":"链子位移与拉人，开团型功能辅","lanes":["辅助"],"front":0.45,"cc":0.85,"engage":0.95,"peel":0.45,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["位移","开团"],"power":13438},{"name":"朵莉亚","champ":"朵莉亚","main":"辅助/法师","sub":"增益辅助","note":"刷新队友大招，体系型增益","lanes":["辅助"],"front":0.2,"cc":0.35,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[],"power":11413},{"name":"少司缘","champ":"少司缘","main":"辅助/战士","sub":"增益辅助","note":"经济偷取与标记增益，功能型游走","lanes":["辅助"],"front":0.25,"cc":0.4,"engage":0.4,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":true,"tags":[],"power":14048},{"name":"桑启","champ":"桑启","main":"辅助","sub":"增益辅助","note":"萤火虫回复与草丛位移，治疗型增益","lanes":["辅助"],"front":0.2,"cc":0.3,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复","位移"],"power":11641},{"name":"空空儿","champ":"空空儿","main":"辅助/战士","sub":"进攻辅助/战术辅助","note":"偷取装备与多段位移，机制型游走","lanes":["辅助"],"front":0.3,"cc":0.85,"engage":0.8,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["位移"],"power":12651},{"name":"大禹","champ":"大禹","main":"辅助/坦克","sub":"先锋坦克/守护坦克/冲锋战士","note":"重做后功能型坦辅，鼎提供传送、视野与回复，兼具开团承伤","lanes":["辅助"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.9,"dmg":"法术","wave":0.6,"split":0.5,"core":0.2,"frag":false,"strong":false,"tags":["回复","开团","视野"],"power":12682}]
 
-
-const HEROES = [{"name":"元流之子（坦克）","champ":"元流之子","main":"坦克","sub":"先锋坦克","note":"称号“止戈之道”，连环击飞与团控承伤，可走对抗路或坦野","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"元流之子（法师）","champ":"元流之子","main":"法师","sub":"炮台法师","note":"称号“万妙之心”，远程消耗与持续法术输出","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"元流之子（射手）","champ":"元流之子","main":"射手","sub":"灵巧射手","note":"称号“沉舟之志”，兼具呆射手长与游射滑步位移、浮空机制，偏全能型射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"元流之子（辅助）","champ":"元流之子","main":"辅助","sub":"增益辅助","note":"称号“守望之诺”，团队增益与回复，功能性游走","lanes":["辅助"],"front":0.2,"cc":0.4,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复"]},{"name":"元流之子（刺客）","champ":"元流之子","main":"刺客","sub":"游斗刺客","note":"称号“破局之识”，高频位移切入，拉扯收割型打野","lanes":["打野"],"front":0.1,"cc":0.2,"engage":0.3,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"李信（光信/统御）","champ":"李信","main":"战士","sub":"重炮射手","note":"远程剑气Poke与范围爆发，依赖技能距离把控，可走发育路或对抗路","lanes":["对抗路","发育路"],"front":0.25,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[]},{"name":"李信（暗信/狂暴）","champ":"李信","main":"战士","sub":"狂战士","note":"近战带线牵制、免控回复与持续普攻，单带运营核心","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":1,"core":0.8,"frag":false,"strong":false,"tags":["回复","带线"]},{"name":"亚瑟","champ":"亚瑟","main":"战士","sub":"重装战士","note":"沉默与持续消耗，正面缠斗型基础战士","lanes":["对抗路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["沉默"]},{"name":"项羽","champ":"项羽","main":"坦克","sub":"守护坦克","note":"反手推控与承伤，保护阵型为主","lanes":["对抗路"],"front":1.0,"cc":0.6,"engage":0.45,"peel":1,"dmg":"物理","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"廉颇","champ":"廉颇","main":"坦克","sub":"先锋坦克","note":"连环控制与霸体开团，先手承伤","lanes":["对抗路","辅助"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":["开团"]},{"name":"白起","champ":"白起","main":"坦克","sub":"先锋坦克","note":"嘲讽强开，承伤与团控一体","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"庄周","champ":"庄周","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"群体解控与免伤，反手保护型","lanes":["辅助","对抗路"],"front":0.7,"cc":0.2,"engage":0.4,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["解控","免伤"]},{"name":"刘禅","champ":"刘禅","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"推塔干扰与连环控制，保护与推进兼备","lanes":["辅助"],"front":1.0,"cc":0.8,"engage":0.7,"peel":1,"dmg":"法术","wave":0.6,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["推进"]},{"name":"张飞","champ":"张飞","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"护盾保人与变身反开，守护属性突出","lanes":["辅助"],"front":1.0,"cc":0.75,"engage":0.85,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["护盾"]},{"name":"牛魔","champ":"牛魔","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"被动双抗与反手大控，保护型前排","lanes":["辅助"],"front":1.0,"cc":0.75,"engage":0.8,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"程咬金","champ":"程咬金","main":"坦克","sub":"狂战士","note":"带线牵制与高额回复，持续作战型坦边","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":1,"core":0.8,"frag":false,"strong":false,"tags":["回复","带线"]},{"name":"东皇太一","champ":"东皇太一","main":"坦克/法师","sub":"守护坦克/进攻辅助","note":"大招压制强开，同时具备反手保C能力","lanes":["辅助","对抗路"],"front":1.0,"cc":1.0,"engage":0.9,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["压制"]},{"name":"太乙真人","champ":"太乙真人","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"复活与加钱机制，守护核心的战术型坦辅","lanes":["辅助"],"front":0.9,"cc":0.75,"engage":0.55,"peel":1.0,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["复活"]},{"name":"钟馗","champ":"钟馗","main":"坦克/法师","sub":"控场法师/进攻辅助","note":"钩子先手，远距离控制创造团战机会","lanes":["辅助","中路"],"front":0.35,"cc":1.0,"engage":1,"peel":0.45,"dmg":"法术","wave":0.7,"split":0.2,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"苏烈","champ":"苏烈","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"被动复活与连环控制，可反手可先手","lanes":["辅助","对抗路"],"front":1.0,"cc":0.8,"engage":0.9,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["复活"]},{"name":"夏侯惇","champ":"夏侯惇","main":"坦克/战士","sub":"先锋坦克","note":"全能型坦边，兼具承伤、控制与一定输出","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.3,"frag":false,"strong":false,"tags":[]},{"name":"吕布","champ":"吕布","main":"坦克/战士","sub":"重装战士","note":"真实伤害与附魔机制，正面站场型重装","lanes":["对抗路"],"front":0.85,"cc":0.45,"engage":0.8,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["真伤"]},{"name":"猪八戒","champ":"猪八戒","main":"坦克","sub":"先锋坦克","note":"回血承伤与地形控制，前排搅局者","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.3,"frag":false,"strong":false,"tags":[]},{"name":"蒙恬","champ":"蒙恬","main":"坦克/战士","sub":"先锋坦克/重装战士","note":"防御姿态正面抗压，也可先手开团","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":0.95,"peel":0.4,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["开团"]},{"name":"阿古朵","champ":"阿古朵","main":"坦克/打野","sub":"先锋坦克","note":"召唤物推进与承伤，野区节奏型坦系打野","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.75,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":["推进"]},{"name":"戈娅","champ":"戈娅","main":"坦克/射手","sub":"重炮射手","note":"沙舟机动与持续消耗，输出模式偏重炮型","lanes":["发育路"],"front":0.15,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[]},{"name":"大司命","champ":"大司命","main":"坦克/战士","sub":"先锋坦克/刺杀战士","note":"斩杀机制与近身缠斗，可承伤也可切入","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":true,"tags":[]},{"name":"赵云","champ":"赵云","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"七进七出与稳定击飞，半肉切入型","lanes":["打野","对抗路"],"front":0.3,"cc":0.8,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":true,"tags":[]},{"name":"花木兰","champ":"花木兰","main":"战士","sub":"刺杀战士","note":"轻剑沉默重剑霸体，高操作刺杀型战边","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["沉默"]},{"name":"铠","champ":"铠","main":"战士","sub":"重装战士/刺杀战士","note":"大招格挡承伤，也可开大切入后排","lanes":["对抗路","打野"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["格挡"]},{"name":"老夫子","champ":"老夫子","main":"战士","sub":"狂战士","note":"捆绑单挑与免伤，持续站撸型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["免伤"]},{"name":"曹操","champ":"曹操","main":"战士","sub":"狂战士","note":"三段位移与高额吸血，持续作战型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["位移"]},{"name":"宫本武藏","champ":"宫本武藏","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"锁定击飞与一技能格挡，切入型战士","lanes":["打野","对抗路"],"front":0.3,"cc":0.8,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":["格挡"]},{"name":"关羽","champ":"关羽","main":"战士","sub":"重装战士/冲锋战士","note":"冲锋姿态强开团，也可正面承压","lanes":["对抗路"],"front":0.85,"cc":0.8,"engage":1.0,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["开团"]},{"name":"马超","champ":"马超","main":"战士","sub":"刺杀战士","note":"高速拉扯与强化普攻，机动型战边","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"曜","champ":"曜","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"星削机制与多段位移，灵活拉扯型","lanes":["打野","对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"狂铁","champ":"狂铁","main":"战士","sub":"狂战士","note":"能量强化与护盾回复，近身持续压制","lanes":["对抗路"],"front":0.5,"cc":0.8,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["压制","回复","护盾"]},{"name":"孙策","champ":"孙策","main":"战士","sub":"冲锋战士","note":"开船远程先手，强力开团型战边","lanes":["对抗路"],"front":0.6,"cc":0.8,"engage":1.0,"peel":0.2,"dmg":"物理","wave":0.6,"split":0.5,"core":0.5,"frag":false,"strong":false,"tags":["开团"]},{"name":"云中君","champ":"云中君","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"飞行无视地形，拉扯切入型打野","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"澜","champ":"澜","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"潜水突进与收割刷新，游斗收割型","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"夏洛特","champ":"夏洛特","main":"战士","sub":"刺杀战士","note":"七星光芒剑与免伤，连招切入型","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["免伤"]},{"name":"司空震","champ":"司空震","main":"战士/法师","sub":"狂战士/炮台法师","note":"雷霆普攻持续输出，可对抗路可中路","lanes":["对抗路","中路"],"front":0.5,"cc":0.35,"engage":0.4,"peel":0.2,"dmg":"混合","wave":0.85,"split":0.9,"core":0.8,"frag":false,"strong":true,"tags":[]},{"name":"镜","champ":"镜","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"镜像换位与碎片爆发，高机动刺杀","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"橘右京","champ":"橘右京","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"居合拔刀与远程消耗，刺客型战边","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"杨戬","champ":"杨戬","main":"战士","sub":"狂战士","note":"真实伤害与回复，近身缠斗型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["真伤","回复"]},{"name":"达摩","champ":"达摩","main":"战士","sub":"狂战士/刺杀战士","note":"上墙控制与连招爆发，可站撸可切入","lanes":["对抗路","打野"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"刘备","champ":"刘备","main":"战士","sub":"狂战士","note":"贴脸霰弹与护盾，近身持续输出","lanes":["打野","对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["护盾"]},{"name":"蚩奼","champ":"蚩奼","main":"战士","sub":"狂战士/冲锋战士","note":"调整后偏持续输出与正面作战","lanes":["对抗路"],"front":0.6,"cc":0.8,"engage":1.0,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"盘古","champ":"盘古","main":"战士","sub":"狂战士","note":"缴械机制与流血，克制普攻型英雄","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["缴械"]},{"name":"亚连","champ":"亚连","main":"战士","sub":"重装战士/刺杀战士","note":"双剑连击与免伤，可正面可切入","lanes":["对抗路","打野"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["免伤"]},{"name":"影","champ":"影","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"高机动近身爆发，切入型战士","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"裴擒虎","champ":"裴擒虎","main":"刺客/战士","sub":"游斗刺客/刺杀战士","note":"人虎双形态切换，前期节奏型","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"雅典娜","champ":"雅典娜","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"枪盾连刺与免控突进，切入型","lanes":["打野","对抗路"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"弗洛伦","champ":"弗洛伦","main":"战士","sub":"刺杀战士","note":"多段位移对抗路战士，机动切入型","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["位移"]},{"name":"阿轲","champ":"阿轲","main":"刺客","sub":"爆发刺客","note":"背刺暴击与刷新机制，收割型刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"娜可露露","champ":"娜可露露","main":"刺客","sub":"爆发刺客","note":"鹰眼标记与百分比伤害，瞬间爆发","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"兰陵王","champ":"兰陵王","main":"刺客","sub":"爆发刺客","note":"隐身先手与单体爆发，脆皮威胁","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.65,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":["隐身"]},{"name":"孙悟空","champ":"孙悟空","main":"刺客/战士","sub":"爆发刺客/刺杀战士","note":"暴击强化普攻，简单直接的爆发切入","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"韩信","champ":"韩信","main":"刺客","sub":"爆发刺客/游斗刺客","note":"多段位移与挑飞，节奏型游斗刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"李白","champ":"李白","main":"刺客","sub":"爆发刺客/游斗刺客","note":"不可选中与解锁大招，拉扯消耗型","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"百里玄策","champ":"百里玄策","main":"刺客","sub":"爆发刺客/游斗刺客","note":"钩镰拉扯与狂化收割，节奏型刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"元歌","champ":"元歌","main":"刺客","sub":"爆发刺客/刺杀战士","note":"傀儡操控与本体换位，高操作刺杀","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"司马懿","champ":"司马懿","main":"刺客/法师","sub":"游斗刺客/突袭法师","note":"灵体切入与法术爆发，法刺型打野/中单","lanes":["打野","中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"露娜","champ":"露娜","main":"战士/刺客","sub":"游斗刺客/刺杀战士","note":"月下无限连，高机动法系拉扯","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"法术","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"暃","champ":"暃","main":"刺客","sub":"游斗刺客","note":"上墙机制与远程消耗，地形型刺客","lanes":["打野"],"front":0.1,"cc":0.2,"engage":0.3,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"周瑜","champ":"周瑜","main":"法师","sub":"阵地法师","note":"火区蔓延与持续灼烧，阵地压制","lanes":["中路"],"front":0.15,"cc":0.5,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["压制"]},{"name":"嫦娥","champ":"嫦娥","main":"法师","sub":"阵地法师","note":"法力护盾与近身爆发，法坦型阵地","lanes":["中路","打野"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["护盾"]},{"name":"弈星","champ":"弈星","main":"法师","sub":"阵地法师","note":"棋盘封锁与区域控制，阵地型","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"扁鹊","champ":"扁鹊","main":"法师","sub":"阵地法师","note":"毒层叠加与持续伤害，阵地消耗","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":true,"tags":[]},{"name":"海诺","champ":"海诺","main":"法师/战士","sub":"阵地法师/重装战士","note":"远程消耗与近战承伤双形态","lanes":["中路","对抗路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"混合","wave":0.95,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"米莱狄","champ":"米莱狄","main":"法师","sub":"阵地法师","note":"机械仆从推进，阵地型法师","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":1,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["推进"]},{"name":"王维","champ":"王维","main":"法师","sub":"阵地法师","note":"水墨领域持续伤害与减速，区域控制","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"张良","champ":"张良","main":"法师","sub":"控场法师","note":"大招压制，单体强控型中单/辅助","lanes":["中路","辅助"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["压制"]},{"name":"王昭君","champ":"王昭君","main":"法师","sub":"控场法师/战术辅助","note":"冰冻与大范围减速，可中可辅","lanes":["中路","辅助"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.7,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"甄姬","champ":"甄姬","main":"法师","sub":"控场法师","note":"弹射冰冻与水球控制，团控型","lanes":["中路"],"front":0.2,"cc":1,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"女娲","champ":"女娲","main":"法师","sub":"控场法师/炮台法师","note":"矩阵封锁与超远程支援，控场+炮台","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"金蝉","champ":"金蝉","main":"法师","sub":"控场法师","note":"紧箍限制位移，功能型控制法师","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["位移"]},{"name":"杨玉环","champ":"杨玉环","main":"法师","sub":"控场法师","note":"眩晕与团队回复，功能型中单","lanes":["中路"],"front":0.2,"cc":0.8,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["回复"]},{"name":"墨子","champ":"墨子","main":"法师","sub":"控场法师/进攻辅助","note":"远程炮击与大招群控，可中可辅","lanes":["中路","辅助"],"front":0.35,"cc":1.0,"engage":0.6,"peel":0.45,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"不知火舞","champ":"不知火舞","main":"法师/刺客","sub":"突袭法师","note":"扇子消耗与连招切入，法刺型中单","lanes":["中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[]},{"name":"上官婉儿","champ":"上官婉儿","main":"法师/刺客","sub":"突袭法师","note":"飞天不可选中，法刺型切入","lanes":["中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[]},{"name":"貂蝉","champ":"貂蝉","main":"法师/刺客","sub":"突袭法师/刺杀战士","note":"真实伤害与高频位移，持续法刺","lanes":["中路"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"混合","wave":0.6,"split":0.8,"core":0.85,"frag":false,"strong":false,"tags":["真伤","位移"]},{"name":"干将莫邪","champ":"干将莫邪","main":"法师","sub":"炮台法师","note":"飞剑交汇，超远距离爆发炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"沈梦溪","champ":"沈梦溪","main":"法师","sub":"炮台法师","note":"炸弹存储与远程支援，炮台型","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"嬴政","champ":"嬴政","main":"法师","sub":"炮台法师","note":"飞剑扫射与超远大招，远程压制","lanes":["中路"],"front":0,"cc":0.3,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":["压制"]},{"name":"小乔","champ":"小乔","main":"法师","sub":"炮台法师","note":"扇子消耗与击飞，中距离爆发","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"安琪拉","champ":"安琪拉","main":"法师","sub":"炮台法师","note":"火球眩晕与大招激光，爆发型炮台","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"妲己","champ":"妲己","main":"法师","sub":"炮台法师","note":"锁定爆发与简单连招，单体炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"姜子牙","champ":"姜子牙","main":"法师","sub":"炮台法师","note":"远程波与降防，功能型炮台","lanes":["中路","辅助"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"武则天","champ":"武则天","main":"法师","sub":"炮台法师","note":"全图大招与连环控制，远程支援","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"诸葛亮","champ":"诸葛亮","main":"法师","sub":"炮台法师/突袭法师","note":"远程消耗与收割刷新，可炮台可切入","lanes":["中路"],"front":0.1,"cc":0.35,"engage":0.45,"peel":0,"dmg":"法术","wave":0.85,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[]},{"name":"海月","champ":"海月","main":"法师","sub":"炮台法师","note":"幻境单挑与远程消耗，阵地型炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":true,"tags":[]},{"name":"西施","champ":"西施","main":"法师","sub":"控场法师","note":"牵引控制，功能型节奏中单","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"高渐离","champ":"高渐离","main":"法师","sub":"阵地法师/突袭法师","note":"大招免伤与近身AOE，团战型法核","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.45,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.85,"frag":false,"strong":false,"tags":["免伤"]},{"name":"梦奇","champ":"梦奇","main":"法师/战士","sub":"阵地法师/重装战士","note":"质量机制，AP消耗或AD承伤","lanes":["对抗路","中路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"混合","wave":0.95,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"芈月","champ":"芈月","main":"法师","sub":"阵地法师","note":"链子吸血与无法选中，线霸型法坦","lanes":["对抗路","中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"洛里昂","champ":"洛里昂","main":"法师","sub":"阵地法师","note":"区域型法术压制","lanes":["中路"],"front":0.15,"cc":0.8,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["压制"]},{"name":"后羿","champ":"后羿","main":"射手","sub":"连珠射手","note":"分裂箭与高攻速持续输出，呆射代表","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"鲁班七号","champ":"鲁班七号","main":"射手","sub":"连珠射手","note":"扫射百分比伤害，高输出无位移","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":["位移"]},{"name":"狄仁杰","champ":"狄仁杰","main":"射手","sub":"连珠射手","note":"令牌解控与持续普攻，自保型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["解控"]},{"name":"虞姬","champ":"虞姬","main":"射手","sub":"连珠射手","note":"二技能物理免疫，抗压型连珠射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"艾琳","champ":"艾琳","main":"射手","sub":"灵巧射手","note":"法术伤害与机动拉扯，灵巧型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"法术","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"李元芳","champ":"李元芳","main":"射手/刺客","sub":"连珠射手/爆发刺客","note":"标记爆发与位移，可发育可打野","lanes":["发育路","打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"成吉思汗","champ":"成吉思汗","main":"射手","sub":"连珠射手","note":"草丛加速与视野，节奏型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["视野"]},{"name":"黄忠","champ":"黄忠","main":"射手","sub":"连珠射手","note":"架炮超远射程，阵地型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"伽罗","champ":"伽罗","main":"射手","sub":"连珠射手","note":"超远射程与减速，远程持续压制","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":["压制"]},{"name":"莱西奥","champ":"莱西奥","main":"射手","sub":"连珠射手","note":"烟雾弹与空中射击，持续输出型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"苍","champ":"苍","main":"射手","sub":"连珠射手","note":"狼魂机制与持续伤害","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"敖隐","champ":"敖隐","main":"射手","sub":"连珠射手","note":"无法选中与控制回血，技能型持续输出","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":true,"tags":[]},{"name":"卢雅那","champ":"卢雅那","main":"射手","sub":"连珠射手","note":"环刃追踪与致盲机制，后期持续伤害突出","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"孙尚香","champ":"孙尚香","main":"射手","sub":"重炮射手","note":"翻滚强化炮击，单次爆发型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[]},{"name":"百里守约","champ":"百里守约","main":"射手","sub":"重炮射手","note":"狙击消耗与视野，超远重炮型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":true,"strong":true,"tags":["视野"]},{"name":"蒙犽","champ":"蒙犽","main":"射手","sub":"重炮射手","note":"机枪扫射与导弹支援，火力压制型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":true,"strong":false,"tags":["压制"]},{"name":"公孙离","champ":"公孙离","main":"射手","sub":"灵巧射手","note":"纸伞换位，最高机动性射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"马可波罗","champ":"马可波罗","main":"射手","sub":"灵巧射手","note":"位移与真实伤害，灵活消耗型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["真伤","位移"]},{"name":"蔡文姬","champ":"蔡文姬","main":"辅助","sub":"守护辅助/增益辅助","note":"群体回复与双抗增益，保护型奶辅","lanes":["辅助"],"front":0.2,"cc":0.5,"engage":0.2,"peel":1,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复"]},{"name":"孙膑","champ":"孙膑","main":"辅助","sub":"战术辅助","note":"加速与时光倒流，运营型战术辅助","lanes":["辅助"],"front":0.2,"cc":0.3,"engage":0.5,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"大乔","champ":"大乔","main":"辅助","sub":"战术辅助","note":"传送与召唤，体系型战术核心","lanes":["辅助"],"front":0.15,"cc":0.25,"engage":0.4,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"鬼谷子","champ":"鬼谷子","main":"辅助","sub":"进攻辅助","note":"群体隐身与拉扯，强开团型","lanes":["辅助"],"front":0.3,"cc":0.85,"engage":1.0,"peel":0.45,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["隐身","开团"]},{"name":"瑶","champ":"瑶","main":"辅助","sub":"增益辅助","note":"附身护盾，单体增益型","lanes":["辅助"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["护盾"]},{"name":"明世隐","champ":"明世隐","main":"辅助","sub":"增益辅助","note":"链子属性加成，挂件型增益","lanes":["辅助"],"front":0.15,"cc":0.3,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"盾山","champ":"盾山","main":"辅助","sub":"进攻辅助/守护辅助","note":"举盾格挡与二闪开团，攻守兼备","lanes":["辅助"],"front":0.8,"cc":0.85,"engage":1.0,"peel":1.0,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["格挡","开团"]},{"name":"鲁班大师","champ":"鲁班大师","main":"辅助","sub":"进攻辅助","note":"链子位移与拉人，开团型功能辅","lanes":["辅助"],"front":0.45,"cc":0.85,"engage":0.95,"peel":0.45,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["位移","开团"]},{"name":"朵莉亚","champ":"朵莉亚","main":"辅助/法师","sub":"增益辅助","note":"刷新队友大招，体系型增益","lanes":["辅助"],"front":0.2,"cc":0.35,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"少司缘","champ":"少司缘","main":"辅助/战士","sub":"增益辅助","note":"经济偷取与标记增益，功能型游走","lanes":["辅助"],"front":0.25,"cc":0.4,"engage":0.4,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":true,"tags":[]},{"name":"桑启","champ":"桑启","main":"辅助","sub":"增益辅助","note":"萤火虫回复与草丛位移，治疗型增益","lanes":["辅助"],"front":0.2,"cc":0.3,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复","位移"]},{"name":"空空儿","champ":"空空儿","main":"辅助/战士","sub":"进攻辅助/战术辅助","note":"偷取装备与多段位移，机制型游走","lanes":["辅助"],"front":0.3,"cc":0.85,"engage":0.8,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"大禹","champ":"大禹","main":"辅助/坦克","sub":"先锋坦克/守护坦克/冲锋战士","note":"重做后功能型坦辅，鼎提供传送、视野与回复，兼具开团承伤","lanes":["辅助"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.9,"dmg":"法术","wave":0.6,"split":0.5,"core":0.2,"frag":false,"strong":false,"tags":["回复","开团","视野"]}];
-
+const COMBOS = [{"type":"组合技","name":"美丽冻人组合","heroes":["妲己","王昭君"],"effect":"强力控制、高爆发","bans":["貂蝉","庄周","公孙离","兰陵王"],"why":"昭君冰环先冻、妲己跟进一套爆发，专治后排站位，抓单和开视野都能用；两人都不承伤，需要前排兜住"},{"type":"组合技","name":"直接控死组合","heroes":["钟馗","墨子"],"effect":"超远距离连控、强控","bans":["庄周","孙膑","公孙离","兰陵王"],"why":"钟馗钩子先拉进阵型，墨子远程炮击接大范围控制，超远距离连锁，抓单和逼团都很稳；正面承伤要另配"},{"type":"组合技","name":"火速支援组合","heroes":["刘邦","哪吒"],"effect":"全图支援、快速突进","bans":["庄周","孙膑","大乔","蔡文姬"],"why":"全图支援体系，边路持续施压、遇战可秒传送，适合带线牵制和以多打少"},{"type":"组合技","name":"瞬秒时刻组合","heroes":["妲己","安琪拉"],"effect":"草丛蹲人、极致单体爆发","bans":["庄周","蔡文姬","貂蝉","兰陵王"],"why":"双爆发法师草丛蹲人，一波秒掉脆皮，前期节奏极强；正面团战与承伤是短板"},{"type":"组合技","name":"狙击手组合","heroes":["百里守约","墨子"],"effect":"远程消耗、压制视野","bans":["庄周","孙膑","蔡文姬","兰陵王"],"why":"双远程消耗加视野压制，把对手压回塔下不敢出野；最怕被强开、被机动刺客贴身"},{"type":"组合技","name":"沉默缴械组合","heroes":["亚瑟","盘古"],"effect":"克制普攻、限制技能","bans":["庄周","孙膑","蔡文姬","兰陵王"],"why":"亚瑟沉默断技能、盘古缴械断普攻，机制型克制，专治技能流与普攻流"},{"type":"组合技","name":"只爱拆塔组合","heroes":["刘禅","米莱狄"],"effect":"极速推塔、无视防御塔","bans":["庄周","蔡文姬","大乔","貂蝉"],"why":"刘禅免伤拆塔加米莱狄机械仆从，前期拔塔滚雪球，靠塔差换资源"},{"type":"组合技","name":"原地罚站组合","heroes":["东皇太一","张良"],"effect":"强压制、绝对硬控","bans":["庄周","孙膑","蔡文姬","貂蝉"],"why":"东皇与张良双压制，谁进来谁罚站，团战直接锁死对面核心，抓单效率极高"},{"type":"组合技","name":"推土机组合","heroes":["项羽","苏烈"],"effect":"强力击退、强制位移","bans":["庄周","孙膑","蔡文姬","大乔"],"why":"项羽与苏烈双强位移击退，把对手推出阵型、拆散站位，专破抱团阵容"},{"type":"组合技","name":"画地为牢组合","heroes":["弈星","吕布"],"effect":"大招封路、团战控场","bans":["庄周","孙膑","蔡文姬","大乔"],"why":"弈星棋盘封路断走位，吕布大跳进框，团战把对手框在原地打"},{"type":"组合技","name":"科技弹弓组合","heroes":["鲁班大师","姜子牙"],"effect":"弹弓体系、远程消耗","bans":["庄周","大乔","貂蝉","兰陵王"],"why":"鲁班大师链子拉人位移、姜子牙远程波消耗，典型的拉扯消耗体系"},{"type":"拍档","name":"马瑶组合","heroes":["马可波罗","瑶"],"effect":"真伤加持、高机动保人","bans":["东皇太一","张良","金蝉","盘古"],"why":"瑶附身加成真伤与保命，马可波罗可放心贴脸输出，高机动游击"},{"type":"拍档","name":"乔离组合","heroes":["公孙离","大乔"],"effect":"无限续航、高机动拉扯","bans":["张良","东皇太一","金蝉","哪吒"],"why":"大乔传送电梯加公孙离位移，续航与拉扯极强，打持久战和换线"},{"type":"拍档","name":"养猪组合","heroes":["后羿","明世隐"],"effect":"极致增伤、单体平A核心","bans":["东皇太一","张良","兰陵王","盾山"],"why":"明世隐链子拉满增伤，后羿单体平A输出极高；必须有人保护，怕爆发突脸"},{"type":"拍档","name":"减速组合","heroes":["姜子牙","金蝉"],"effect":"多重减速、限制突进","bans":["庄周","大乔","孙膑","貂蝉"],"why":"姜子牙与金蝉双重减速，压住对手机动性，阵地消耗、限制突进"},{"type":"拍档","name":"拆塔组合","heroes":["刘禅","李元芳"],"effect":"快速拔塔、前期压制","bans":["庄周","大乔","兰陵王","盾山"],"why":"刘禅拆塔加李元芳标记拔塔，前期推塔节奏，用塔差滚雪球"},{"type":"拍档","name":"控制秒人组合","heroes":["老夫子","王昭君"],"effect":"单体捆绑接冰冻爆发","bans":["庄周","大乔","孙膑","兰陵王"],"why":"老夫子捆绑定点，昭君冰冻接爆发，一套带走，专抓落单核心"},{"type":"拍档","name":"移动泉水组合","heroes":["蔡文姬","扁鹊"],"effect":"双奶续航、回复拉满","bans":["东皇太一","张良","哪吒","盾山"],"why":"蔡文姬与扁鹊双奶拉满续航，靠持久战拖死对手；怕爆发与重伤类减疗"},{"type":"拍档","name":"弹弹乐组合","heroes":["蔡文姬","甄姬"],"effect":"连环控制、阵地战","bans":["东皇太一","张良","兰陵王","盾山"],"why":"甄姬弹射冰冻接蔡文姬回复，阵地连环控，越打越耐"},{"type":"拍档","name":"双大跳组合","heroes":["吕布","朵莉亚"],"effect":"刷新大招、双重团控","bans":["庄周","大乔","孙膑","金蝉"],"why":"朵莉亚刷新大招，吕布双重团控，一波两次大跳直接定胜负"},{"type":"拍档","name":"鬼昭组合","heroes":["王昭君","鬼谷子"],"effect":"隐身开团、群体冰冻","bans":["庄周","孙膑","大乔","兰陵王"],"why":"鬼谷子群体隐身开团，昭君冰冻覆盖全场，先手一波强开"},{"type":"拍档","name":"老六瞬秒组合","heroes":["张良","安琪拉"],"effect":"强控定点、瞬间秒杀","bans":[],"why":"张良压制定点、安琪拉大招跟进，控住即秒，专治落单脆皮"}];
 
 </script>
 <script>
@@ -397,6 +422,12 @@ const HEROES = [{"name":"元流之子（坦克）","champ":"元流之子","main"
 const LANES = ['对抗路','打野','中路','发育路','辅助'];
 const LANE_SHORT = {'对抗路':'对抗路','打野':'打野','中路':'中路','发育路':'发育路','辅助':'辅助'};
 const clamp = (x,min=0,max=1)=> Math.max(min, Math.min(max, x));
+
+/* 战力：来自附件战力排行；表里没有的按中位数处理，不奖不罚 */
+const POWER_LO = 9300, POWER_HI = 14048;
+const POWER_NEUTRAL = 12000;
+const powerOf = h => (h && h.power) ? h.power : POWER_NEUTRAL;
+const powerNorm = h => clamp((powerOf(h)-POWER_LO)/(POWER_HI-POWER_LO));
 const sum = a => a.reduce((x,y)=>x+y,0);
 
 /* 给一组英雄分配分路（允许重叠，但尽量铺满五路） */
@@ -565,30 +596,31 @@ function recommend(selected, pool, fixedAssign){
     let degree = Math.round(clamp((fillLane ? 40 : 10) + 50*gapRatio + (h.strong ? 5 : 0), 0, 100));
     let pen = 0;
     if(base.coreSum >= 2.5 && h.core >= 0.9) pen += 8;   // 核位已挤，再加核减分
+    /* 战力只在「作用相差不多」时起作用：先按匹配度分档，档内比战力 */
     const matchVal = degree*10 + after.score*0.25 - pen + (primaryUncovered ? 6 : 0);
     const reasons = reasonsFor(base, after, h);
     const lane = fillLane || h.lanes[0];
-    list.push({hero:h, after, reasons, lane, delta: after.raw - base.raw, degree, matchVal, fillLane, covered});
+    list.push({hero:h, after, reasons, lane, delta: after.raw - base.raw, degree,
+               matchVal, fillLane, covered, power: powerOf(h), powerN: powerNorm(h)});
   }
-  list.sort((a,b)=> b.matchVal - a.matchVal || b.degree - a.degree || b.after.score - a.after.score
-              || (b.hero.strong?1:0)-(a.hero.strong?1:0));
-  const primary = [], perLane = {};
-  for(const item of list){
-    if(!item.fillLane) continue;
-    const c = perLane[item.lane] || 0;
-    if(c >= 2) continue;
-    perLane[item.lane] = c + 1;
-    primary.push(item);
-    if(primary.length >= 4) break;
-  }
-  /* 确保每个空位位置至少有一个候选 */
+  /* 档内（匹配度相差 ≤6 分）战力高者优先 */
+  const tierKey = x => Math.round(x.matchVal/60);
+  list.sort((a,b)=> tierKey(b)-tierKey(a) || b.powerN - a.powerN || b.matchVal - a.matchVal
+              || b.degree - a.degree || b.after.score - a.after.score);
+
+  /* 每个空位给 3~5 个候选，按匹配度排序 */
+  const PER_LANE = 4;
+  const primary = [];
   for(const lane of uncovered){
-    if(primary.some(p=>p.lane===lane)) continue;
-    const cand = list.find(x=>x.fillLane===lane && !primary.includes(x));
-    if(cand && primary.length < 5){ primary.push(cand); perLane[lane]=(perLane[lane]||0)+1; }
+    const cands = list.filter(x=>x.fillLane===lane).slice(0, PER_LANE);
+    primary.push(...cands);
   }
-  const backup = list.filter(x=>!primary.includes(x)).slice(0,3);
-  return {primary, backup};
+  /* 空位一路都没有候选时，用全能型兜底 */
+  if(!primary.length){
+    primary.push(...list.slice(0,3));
+  }
+  const backup = list.filter(x=>!primary.includes(x)).slice(0,4);
+  return {primary, backup, uncovered, perLane:PER_LANE};
 }
 
 /* ---------- 禁用推荐：按己方阵容的天生弱点，找最克制我方的英雄 ---------- */
@@ -607,6 +639,9 @@ const BAN_RULES = [
   {k:'hardcc', w:26, targets:['张良','东皇太一','墨子','金蝉'],
    match:h=> (h.tags.includes('位移') && !(h.frag && h.main.includes('射手'))) || MOBILE_CORE.includes(h.champ),
    reason:h=>({t:`「${h.name}」多位移/进场花式，怕压制与硬控锁死`, k:'warn'})},
+  {k:'lock', w:12, targets:['张良','东皇太一'],
+   match:(h,base)=> h.core >= 0.9 && base.status.cc !== 'ok',
+   reason:h=>({t:`「${h.name}」是队里的大核，被压制锁住就废了`, k:'warn'})},
   {k:'block', w:24, targets:['盾山'],
    match:h=> PROJECTILE_HITS.includes(h.champ) || (h.main.includes('射手') && !h.tags.includes('位移')),
    reason:h=>({t:`「${h.name}」输出依赖飞行物/箭矢，怕举盾格挡击落`, k:'warn'})},
@@ -644,12 +679,105 @@ function recommendBans(selected, pool){
     acc[h.champ].reasons.push({t:'S44 版本强势，己方缺明确针对手段，先搬保险', k:'tier'});
   });
   const list = Object.values(acc).map(x=>({
-    hero:x.hero, score:Math.min(100, x.score), reasons:x.reasons.slice(0,3), kinds:[...x.kinds]
+    hero:x.hero, score:Math.min(100, x.score), reasons:x.reasons.slice(0,3), kinds:[...x.kinds],
+    power: powerOf(x.hero), powerN: powerNorm(x.hero)
   }));
-  list.sort((a,b)=> b.score-a.score || (b.hero.strong?1:0)-(a.hero.strong?1:0));
+  /* 威胁度分档后，档内优先禁战力高的（越高越常被高手打出效果） */
+  const tierKey = x => Math.round(x.score/4);
+  list.sort((a,b)=> tierKey(b)-tierKey(a) || b.powerN-a.powerN || b.score-a.score);
   const primary = list.filter(x=> !(x.kinds.length===1 && x.kinds.includes('meta'))).slice(0,6);
   const backup = list.filter(x=>!primary.includes(x)).slice(0,4);
   return {primary, backup};
+}
+
+/* ---------- 推荐搭配：固定搭配与己方阵容的契合度 ---------- */
+const COMBO_GAP_W = [
+  {re:/控制|硬控|压制|连环控|冰冻|罚站/, gap:'cc',     t:'补足硬控链'},
+  {re:/推塔|推进|拔塔/,                  gap:'line',   t:'补强带线推塔'},
+  {re:/支援|突进|开团|先手/,              gap:'engage', t:'补强开团与支援'},
+  {re:/续航|回复|泉水|保人/,              gap:'peel',   t:'补强续航与保人'},
+  {re:/爆发|秒|输出|增伤|核心/,           gap:'core',   t:'补强核心输出'},
+  {re:/真伤|消耗|减速|视野/,              gap:null,     t:'补机制与消耗手段'}
+];
+
+/* 多个搭档要能分别落进不同的空位（避免两个中单都挤中路） */
+function canFillDistinct(heroes, free){
+  const used = new Set();
+  const pick = (i)=>{
+    if(i === heroes.length) return true;
+    for(const l of heroes[i].lanes){
+      if(used.has(l) || !free.includes(l)) continue;
+      used.add(l);
+      if(pick(i+1)) return true;
+      used.delete(l);
+    }
+    return false;
+  };
+  return pick(0);
+}
+
+function recommendCombos(selected, combos, pool, maxN=4){
+  if(!selected.length) return [];
+  const byChamp = {};
+  pool.forEach(h=>{ if(!byChamp[h.champ]) byChamp[h.champ] = h; });
+  const picked = new Set(selected.map(h=>h.champ));
+  const base = evaluate(selected);
+  const free = LANES.filter(l=>!base.assign.includes(l));
+  const slotsLeft = Math.max(0, 5 - selected.length);
+
+  const out = [];
+  for(const c of combos){
+    const hs = c.heroes.map(n=>byChamp[n]);
+    if(hs.some(h=>!h)) continue;                       // 数据表里没有的搭档先跳过
+    const inTeam = hs.filter(h=>picked.has(h.champ));
+    const missing = hs.filter(h=>!picked.has(h.champ));
+    if(!inTeam.length) continue;                       // 与己方毫无交集
+    if(missing.length > slotsLeft) continue;           // 位置不够，补不进来
+
+    const canFit = missing.length === 0 || canFillDistinct(missing, free);
+    const gapHit = COMBO_GAP_W.filter(g=>g.re.test(c.effect) && g.gap && base.status[g.gap] !== 'ok');
+    const powerAvg = missing.length ? sum(missing.map(powerNorm))/missing.length : 0;
+
+    let score = 30*inTeam.length + (canFit ? 22 : 0) + 10*gapHit.length + 8*powerAvg;
+    if(missing.length === 0) score += 6;               // 已在队里，直接生效
+    score = Math.round(clamp(score, 0, 100));
+
+    const reasons = [];
+    reasons.push({t:`与阵中「${inTeam.map(h=>h.name).join('、')}」成套`, k:'good'});
+    gapHit.slice(0,2).forEach(g=>reasons.push({t:g.t, k:'warn'}));
+    if(missing.length){
+      const lane = missing.map(h=>h.lanes.find(l=>free.includes(l))).find(Boolean);
+      reasons.push({t: lane ? `搭档可落 ${lane}` : '需挤占已有位置', k:'lane'});
+    } else reasons.push({t:'搭档已齐，可直接执行', k:'good'});
+
+    out.push({
+      combo:c, inTeam, missing, score, reasons, canFit,
+      heroList: hs, powerMissing: missing.map(h=>({name:h.name, power:powerOf(h)}))
+    });
+  }
+  out.sort((a,b)=>{
+    const t = x => Math.round(x.score/6);
+    return t(b)-t(a) || b.inTeam.length-a.inTeam.length || b.score-a.score;
+  });
+  if(out.length) return out.slice(0, maxN);
+
+  /* 与现有人选没有成套关系时，退一步给「可整组补进来的搭配」 */
+  const alt = [];
+  for(const c of combos){
+    const hs = c.heroes.map(n=>byChamp[n]);
+    if(hs.some(h=>!h)) continue;
+    if(hs.some(h=>picked.has(h.champ))) continue;
+    if(hs.length > slotsLeft) continue;
+    if(!canFillDistinct(hs, free)) continue;
+    const gapHit = COMBO_GAP_W.filter(g=>g.re.test(c.effect) && g.gap && base.status[g.gap] !== 'ok');
+    const score = Math.round(clamp(14 + 10*gapHit.length + 8*sum(hs.map(powerNorm))/hs.length, 0, 100));
+    const reasons = [{t:'现有人选未成套，可作为整组补位', k:'lane'}];
+    gapHit.slice(0,2).forEach(g=>reasons.push({t:g.t, k:'warn'}));
+    alt.push({combo:c, inTeam:[], missing:hs, score, reasons, heroList:hs, canFit:true,
+              powerMissing:hs.map(h=>({name:h.name, power:powerOf(h)}))});
+  }
+  alt.sort((a,b)=> Math.round(b.score/6)-Math.round(a.score/6) || b.score-a.score);
+  return alt.slice(0, maxN);
 }
 
 function completeRoster(selected, pool){
@@ -672,7 +800,7 @@ function completeRoster(selected, pool){
   return roster;
 }
 
-if(typeof module !== 'undefined') module.exports = {LANES, LANE_SHORT, assignLanes, evaluate, gapList, recommend, recommendBans, completeRoster};
+if(typeof module !== 'undefined') module.exports = {LANES, LANE_SHORT, assignLanes, evaluate, gapList, recommend, recommendBans, recommendCombos, completeRoster, powerOf, powerNorm};
 
 
 
@@ -869,10 +997,10 @@ function renderRecs(){
   }
 
   const hs = heroes(), asg = assign();
-  const {primary, backup} = recommend(hs, HEROES, asg);
+  const {primary, backup, uncovered} = recommend(hs, HEROES, asg);
   const base = evaluate(hs, asg);
-  const uncovered = LANES.filter(l=>!base.assign.includes(l));
-  note.textContent = `基于 ${n} 人 · 空位：${uncovered.join(' / ') || '无'}`;
+  const lanes = uncovered || LANES.filter(l=>!base.assign.includes(l));
+  note.textContent = `基于 ${n} 人 · 空位 ${lanes.length} 个 · 每路 3–5 个候选`;
 
   if(!primary.length && !backup.length){
     list.innerHTML = '<div class="rec-empty" style="grid-column:1/-1">没有可推荐的英雄</div>';
@@ -883,7 +1011,7 @@ function renderRecs(){
     const h = r.hero;
     const why = r.reasons.filter(x=> group===0 ? (r.fillLane || x.k!=='lane') : x.k!=='lane').map(x=>`<span class="wc ${x.k}">${esc(x.t)}</span>`).join('') || '<span class="wc lane">补强同位置</span>';
     return `
-      <article class="rec-card ${idx===0&&group===0?'rank-1':''}" style="animation-delay:${idx*0.04}s">
+      <article class="rec-card ${idx===0&&group===0?'rank-1':''}" style="animation-delay:${idx*0.03}s">
         <div class="rec-top">
           <div class="av lg c-${cls(h)}">${initial(h)}</div>
           <div class="rec-id"><h3>${esc(h.name)}</h3><p>${esc(h.main)} · ${esc(h.sub)}</p></div>
@@ -897,11 +1025,19 @@ function renderRecs(){
 
   let html = '';
   if(primary.length){
-    html += `<div class="group-label">填补空位 <span>${uncovered.join('、')}</span></div>`;
-    html += primary.map((r,i)=>card(r,i,0)).join('');
+    html += `<div class="group-label">填补空位 <span>每路 3–5 个，按匹配度排序</span></div>`;
+    /* 按路位分组：同一路位内按匹配度排序，同档内部择优 */
+    lanes.forEach(lane=>{
+      const items = primary.filter(r=>r.lane===lane || r.fillLane===lane);
+      if(!items.length) return;
+      html += `<div class="group-label alt">${lane} <span>${items.length} 个候选</span></div>`;
+      html += items.map((r,i)=>card(r,i,0)).join('');
+    });
+    const rest = primary.filter(r=>!lanes.includes(r.lane) && !lanes.includes(r.fillLane));
+    if(rest.length) html += rest.map((r,i)=>card(r,i,0)).join('');
   }
   if(backup.length){
-    html += `<div class="group-label alt">已有位置 · 替换 / 补强</div>`;
+    html += `<div class="group-label alt">已有位置 · 替换 / 补强 <span>补齐后提升不明显，作为备选</span></div>`;
     html += backup.map((r,i)=>card(r,i,1)).join('');
   }
   list.innerHTML = html;
@@ -950,28 +1086,85 @@ function renderBans(){
   list.innerHTML = html;
 }
 
+/* ---------- 渲染：推荐搭配 ---------- */
+function renderCombos(){
+  const list = $('#comboList'), note = $('#comboNote');
+  const n = heroes().length;
+  if(!n){
+    note.textContent = '按附件固定搭配表匹配';
+    list.innerHTML = '<div class="rec-empty" style="grid-column:1/-1">选入英雄后，这里会列出与你现有英雄成套的<b>固定搭配</b>，并说明这套组合的打法与短板</div>';
+    return;
+  }
+  if(n >= 5){
+    note.textContent = '阵容已满 · 仅展示成套情况';
+  } else {
+    note.textContent = `基于 ${n} 人 · 优先与现有英雄成套、且搭档能落进空位的组合`;
+  }
+  const items = recommendCombos(heroes(), COMBOS, HEROES, 4);
+  if(!items.length){
+    list.innerHTML = '<div class="rec-empty" style="grid-column:1/-1">现有英雄没有可成套的固定搭配，也没有能整组补进来的组合</div>';
+    return;
+  }
+  list.className = 'combo-list' + (items.length<=1 ? ' single' : '');
+  list.innerHTML = items.map((it, i)=>{
+    const c = it.combo;
+    const inTeam = new Set(it.inTeam.map(h=>h.champ));
+    const heroesHtml = it.heroList.map(h=>`
+      <span class="ch ${inTeam.has(h.champ)?'in':''}">
+        <span class="av xs c-${cls2(h)}">${initial(h)}</span>${esc(h.name)}
+      </span>`).join('');
+    const why = it.reasons.map(x=>`<span class="wc ${x.k}">${esc(x.t)}</span>`).join('');
+    const bans = c.bans.length ? `<div class="combo-bans">这套体系最怕：<b>${esc(c.bans.join(' / '))}</b></div>` : '';
+    const addBtn = !it.missing.length
+      ? `<button class="rec-add" data-combo="" disabled style="opacity:.55;cursor:default">搭档已齐，可直接开打</button>`
+      : (it.canFit
+        ? `<button class="rec-add" data-combo="${esc(it.missing.map(h=>h.name).join(','))}">补入搭档 ${esc(it.missing.map(h=>h.name).join(' + '))}</button>`
+        : `<button class="rec-add" data-combo="" disabled style="opacity:.55;cursor:default">搭档位置已被占，先换位再补</button>`);
+    return `
+      <article class="rec-card combo-card ${i===0?'rank-1':''}" style="animation-delay:${i*0.04}s">
+        <div class="combo-head">
+          <h3>${esc(c.name)}</h3>
+          <span class="ctype">${esc(c.type)}</span>
+          <span class="cscore">${it.score}<i>契合度</i></span>
+        </div>
+        <div class="combo-heroes">${heroesHtml}</div>
+        <div class="combo-effect">作用：${esc(c.effect)}</div>
+        <p class="combo-why">${esc(c.why)}</p>
+        <div class="rec-why">${why}</div>
+        ${bans}
+        ${addBtn}
+      </article>`;
+  }).join('');
+}
+
 function renderAll(){
   renderSlots();
   renderDiag();
   renderRecs();
+  renderCombos();
   renderBans();
 }
 
 /* ---------- 选人 / 换位 ---------- */
-function addHero(name){
+function addHero(name, silent){
   const h = findHero(name);
-  if(!h) return;
+  if(!h) return false;
   const n = heroes().length;
-  if(n >= 5){ toast('五人阵容已满，先移除一位再选'); return; }
-  if(heroes().some(x=>x.champ === h.champ)){ toast('「'+h.champ+'」已在阵容中，不同形态不能同时上场'); return; }
+  if(n >= 5){ if(!silent) toast('五人阵容已满，先移除一位再选'); return false; }
+  if(heroes().some(x=>x.champ === h.champ)){ if(!silent) toast('「'+h.champ+'」已在阵容中，不同形态不能同时上场'); return false; }
   const free = LANES.filter(l=>!slotAt(l).hero);
   let lane = null;
   if(pendingLane && free.includes(pendingLane)) lane = pendingLane;
-  if(!lane) lane = h.lanes.find(l=>free.includes(l)) || free[0];
+  if(!lane) lane = h.lanes.find(l=>free.includes(l)) || null;
+  if(!lane){
+    if(!silent) toast('「'+h.name+'」的常规位置已被占，先移除或换位');
+    return false;
+  }
+  if(!lane) return false;
   slotAt(lane).hero = h;
   pendingLane = null;
-  renderAll();
-  toast('已加入 '+h.name+' · '+lane);
+  if(!silent){ renderAll(); toast('已加入 '+h.name+' · '+lane); }
+  return true;
 }
 
 function moveHero(from, to){
@@ -1077,6 +1270,15 @@ $('#recList').addEventListener('click', e=>{
   const btn = e.target.closest('[data-add]');
   if(btn) addHero(btn.dataset.add);
 });
+$('#comboList').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-combo]');
+  if(!btn || btn.disabled) return;
+  const names = btn.dataset.combo.split(',').filter(Boolean);
+  if(!names.length) return;
+  names.forEach(nm=>addHero(nm, true));
+  renderAll();
+  toast('已补入搭档 '+names.join(' + '));
+});
 $('#clearBtn').addEventListener('click', ()=>{
   if(!heroes().length) return;
   slots = LANES.map(l=>({lane:l, hero:null}));
@@ -1089,10 +1291,12 @@ $('#autoBtn').addEventListener('click', ()=>{
   const full = completeRoster(heroes(), HEROES);
   slots = LANES.map(l=>({lane:l, hero:null}));
   pendingLane = null;
+  /* 已选五人保持原有位置，新人按本命空位落位 */
+  const keep = {};
+  entries().forEach(e=>keep[e.hero.champ]=e.lane);
   full.forEach(h=>{
-    const free = LANES.filter(l=>!slotAt(l).hero);
-    const lane = h.lanes.find(l=>free.includes(l)) || free[0];
-    if(lane) slotAt(lane).hero = h;
+    const lane = keep[h.champ] || h.lanes.find(l=>!slotAt(l).hero);
+    if(lane && !slotAt(lane).hero) slotAt(lane).hero = h;
   });
   renderAll();
   toast(heroes().length === 5 ? '已按缺口补满五人' : '没有合适的补齐人选');
@@ -1104,8 +1308,7 @@ document.querySelectorAll('[data-ex]').forEach(btn=>{
     btn.dataset.ex.split(',').forEach(n=>{
       const h = findHero(n);
       if(h && !heroes().some(x=>x.champ===h.champ)){
-        const free = LANES.filter(l=>!slotAt(l).hero);
-        const lane = h.lanes.find(l=>free.includes(l)) || free[0];
+        const lane = h.lanes.find(l=>!slotAt(l).hero);
         if(lane) slotAt(lane).hero = h;
       }
     });
