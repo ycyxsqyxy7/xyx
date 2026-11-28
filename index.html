@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>阵容补齐助手 · 王者荣耀</title>
+<style>
+:root{
+  --bg:#080b12;--bg2:#0e1420;--panel:rgba(20,27,40,.78);--panel2:rgba(15,21,32,.92);
+  --line:rgba(255,255,255,.08);--line2:rgba(215,178,106,.28);
+  --text:#e9eef7;--muted:#8e9aad;--dim:#66718a;
+  --gold:#d7b26a;--gold2:#f0d9a8;--jade:#5fd3b0;--blue:#7aa7ff;--danger:#e0796a;--warn:#e8b45f;
+  --radius:16px;
+  --font:"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);color:var(--text);background:var(--bg);
+  background-image:
+    radial-gradient(900px 520px at 8% -10%, rgba(95,211,176,.12), transparent 60%),
+    radial-gradient(760px 480px at 96% -4%, rgba(215,178,106,.14), transparent 62%),
+    radial-gradient(1200px 700px at 50% 120%, rgba(68,96,160,.16), transparent 65%),
+    linear-gradient(180deg,#080b12,#0a0f18 45%,#080b12);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:.01em;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(120% 80% at 50% 0%,#000 20%,transparent 78%);
+}
+.shell{position:relative;max-width:1180px;margin:0 auto;padding:30px 22px 56px;z-index:1}
+
+/* 顶部 */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{
+  width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  font-family:"Songti SC","STSong",serif;font-size:26px;font-weight:700;color:#1a1206;
+  background:linear-gradient(145deg,var(--gold2),var(--gold) 55%,#a98238);
+  box-shadow:0 8px 26px rgba(215,178,106,.22),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.eyebrow{margin:0 0 4px;font-size:10.5px;letter-spacing:.22em;color:var(--muted)}
+h1{margin:0;font-size:29px;font-weight:800;letter-spacing:.08em}
+h1 span{background:linear-gradient(100deg,#fff,#f0d9a8 55%,#d7b26a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-note{margin:0 0 4px;color:var(--gold);opacity:.8;letter-spacing:.18em;font-size:12px}
+
+/* 布局 */
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1.38fr) minmax(330px,.86fr);
+  grid-template-areas:"picker diag" "rec diag" "ban diag" "rules diag";align-items:start}
+.panel{
+  background:linear-gradient(158deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 42%,rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;
+  box-shadow:0 18px 44px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(10px);position:relative;overflow:visible;
+}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.panel-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;gap:8px;white-space:nowrap;flex:none}
+.panel-head h2::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(var(--gold),#8c6c2f)}
+.head-right{display:flex;align-items:center;gap:10px}
+.count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.note{font-size:11px;color:var(--dim);letter-spacing:.02em}
+
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.ghost{font-size:12px;color:var(--muted);padding:4px 2px;transition:.2s}
+.ghost:hover{color:var(--gold)}
+.solid{
+  font-size:12px;padding:7px 14px;border-radius:999px;color:#1b1406;font-weight:700;letter-spacing:.04em;white-space:nowrap;flex:none;
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  box-shadow:0 6px 18px rgba(215,178,106,.2);
+  transition:transform .18s,box-shadow .18s,opacity .18s;
+}
+.solid:hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(215,178,106,.3)}
+.solid:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.small{padding:5px 11px;font-size:11.5px}
+
+/* 搜索 */
+.search{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--line);
+  background:rgba(8,12,20,.6);border-radius:12px;padding:0 14px;height:46px;transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--line2);box-shadow:0 0 0 3px rgba(215,178,106,.08)}
+.search-ico{color:var(--gold);font-size:17px;transform:rotate(-15deg)}
+.search input{flex:1;background:none;border:0;outline:none;color:var(--text);font-size:14px;height:100%;letter-spacing:.03em}
+.search input::placeholder{color:#59657b}
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#111826;border:1px solid var(--line);
+  border-radius:13px;box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:328px;overflow:auto;padding:6px;
+  display:none;z-index:40}
+.suggest.open{display:block}
+.sug{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;width:100%;padding:8px 9px;border-radius:9px;text-align:left;transition:background .15s}
+.sug:hover,.sug.active{background:rgba(255,255,255,.06)}
+.sug:disabled{opacity:.42;cursor:not-allowed}
+.sug-name{font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:7px}
+.sug-meta{font-size:11px;color:var(--dim);margin-top:3px}
+.sug-tag{font-size:10px;padding:2px 6px;border-radius:5px;border:1px solid rgba(215,178,106,.35);color:var(--gold)}
+.sug-tag.picked{border-color:rgba(255,255,255,.14);color:var(--dim)}
+.sug-lane{font-size:11px;color:var(--muted);white-space:nowrap}
+.sug strong{color:var(--gold)}
+
+/* 英雄头像 */
+.av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;
+  background:
+    radial-gradient(circle at 28% 22%,rgba(255,255,255,.35),transparent 58%),
+    linear-gradient(160deg,var(--c,#567),#101622 85%);
+  border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);flex:none}
+.av.sm{width:30px;height:30px;border-radius:9px;font-size:12.5px}
+.av.lg{width:44px;height:44px;border-radius:13px;font-size:17px}
+.c-坦克{--c:#4d7fbf}.c-战士{--c:#c97a4e}.c-刺客{--c:#8f6bd0}
+.c-法师{--c:#c4639c}.c-射手{--c:#c9a353}.c-辅助{--c:#4eae92}
+
+/* 分路槽位（可手动调整位置） */
+.slot-grid{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
+.pslot{border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:58px;background:rgba(255,255,255,.02);display:flex;align-items:center;gap:10px;transition:border-color .2s;cursor:default}
+.pslot.on{border-color:rgba(95,211,176,.28);background:linear-gradient(180deg,rgba(95,211,176,.09),rgba(95,211,176,.02))}
+.pslot.pending{border-color:var(--gold);background:rgba(215,178,106,.08)}
+.lane-tag{flex:0 0 58px;font-size:11px;color:var(--dim);letter-spacing:.05em}
+.pslot-hero{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.pslot-meta{flex:1;min-width:0}
+.pslot-meta .nm{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane-sel{margin-top:4px;width:100%;height:30px;background:#0d1320;border:1px solid var(--line);color:var(--muted);border-radius:7px;font-size:11px;padding:0 8px;font-family:inherit;outline:none;cursor:pointer}
+.lane-sel:focus{border-color:var(--line2)}
+.pslot .ph{flex:1;font-size:11px;color:#4e596d;line-height:1.5}
+.pslot .x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--dim);font-size:16px;flex:none;transition:.15s}
+.pslot .x:hover{background:rgba(224,121,106,.18);color:var(--danger)}
+
+.examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-top:2px}
+.examples button{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:4px 9px;border-radius:999px;transition:.18s}
+.examples button:hover{color:var(--gold);border-color:var(--line2)}
+.hint{margin:12px 0 0;font-size:11px;color:var(--dim);line-height:1.7}
+
+/* 诊断 */
+.diag{grid-area:diag;position:sticky;top:16px;z-index:2}
+.score-row{display:flex;align-items:center;gap:16px;padding:2px 0 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.ring{--ring:var(--gold);width:80px;height:80px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none;
+  background:conic-gradient(var(--ring) calc(var(--deg,0)*1deg),rgba(255,255,255,.06) 0);
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.4))}
+.ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#182133,#0d1320 75%)}
+.ring b{position:relative;font-size:27px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.ring i{position:relative;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.18em;margin-top:3px}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+.grade{font-size:10px;letter-spacing:.16em;color:var(--gold);border:1px solid rgba(215,178,106,.35);border-radius:5px;padding:2px 7px}
+.score-copy h3{margin:0 0 6px;font-size:13px;letter-spacing:.05em}
+.score-copy p{margin:0;font-size:11px;color:var(--dim);line-height:1.75}
+.score-copy .gap{color:var(--warn)}
+.score-copy .good{color:var(--jade)}
+.score-copy .sc-note{color:#5f6b80;font-size:10px;margin-top:6px;letter-spacing:.02em}
+
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
+.slot{border:1px solid var(--line);border-radius:9px;padding:7px 4px 6px;text-align:center;background:rgba(255,255,255,.02);min-width:0}
+.slot .ln{font-size:9.5px;color:var(--dim);letter-spacing:.06em}
+.slot .hn{font-size:11.5px;margin-top:5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d3e4}
+.slot.on{border-color:rgba(95,211,176,.3);background:linear-gradient(180deg,rgba(95,211,176,.1),rgba(95,211,176,.02))}
+.slot.on .hn{color:var(--jade)}
+.slot.empty .hn{color:#4e596d;font-weight:400}
+
+.conds{display:flex;flex-direction:column;gap:2px}
+.cond{display:grid;grid-template-columns:16px 1fr auto;gap:9px;align-items:center;padding:7px 6px;border-radius:8px}
+.cond:hover{background:rgba(255,255,255,.03)}
+.dot{width:8px;height:8px;border-radius:50%;display:block;margin-left:4px;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.ok .dot{background:var(--jade);box-shadow:0 0 10px rgba(95,211,176,.5)}
+.weak .dot{background:var(--warn);box-shadow:0 0 10px rgba(232,180,95,.45)}
+.bad .dot{background:var(--danger);box-shadow:0 0 10px rgba(224,121,106,.45)}
+.cond .cn{font-size:12px;color:#cfd8e7;font-weight:600}
+.cond .cd{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.4}
+.cond .st{font-size:10px;letter-spacing:.05em}
+.ok .st{color:var(--jade)}.weak .st{color:var(--warn)}.bad .st{color:var(--danger)}
+
+.dmg{margin:14px 0 4px;padding-top:14px;border-top:1px solid var(--line)}
+.dmg-top{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-bottom:7px}
+.dmg-top i{font-style:normal;font-variant-numeric:tabular-nums}
+.dmg-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.05);display:flex;overflow:hidden}
+.dmg-bar span{height:100%;transition:width .35s ease}
+.dmg-bar .p{background:linear-gradient(90deg,#c9a353,#e8c464)}
+.dmg-bar .m{background:linear-gradient(90deg,#a05fa8,#d17fc4)}
+.dmg-tip{font-size:10px;color:var(--dim);margin-top:7px;line-height:1.6}
+
+.tips{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tips h4{margin:0 0 8px;font-size:11px;color:var(--gold);letter-spacing:.1em;font-weight:600}
+.tips li{font-size:10.5px;color:#aab4c6;line-height:1.65;margin-bottom:6px;padding-left:14px;position:relative}
+.tips li::before{content:"◆";position:absolute;left:0;top:0;color:rgba(215,178,106,.55);font-size:8px}
+.tips ul{margin:0;padding:0;list-style:none}
+
+/* 推荐 */
+.rec-list{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.group-label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:650;color:var(--gold);letter-spacing:.06em;margin:4px 0 0}
+.group-label span{color:var(--dim);font-weight:400;font-size:10.5px;letter-spacing:0}
+.group-label.alt{color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+.rec-card{border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:12px 12px 11px;
+  background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  display:flex;flex-direction:column;gap:9px;position:relative;animation:rise .3s ease both;transition:border-color .2s,transform .2s}
+.rec-card:hover{border-color:rgba(215,178,106,.32);transform:translateY(-2px)}
+.rec-card.rank-1{border-color:rgba(215,178,106,.38);box-shadow:0 0 0 1px rgba(215,178,106,.06),0 12px 28px rgba(0,0,0,.25)}
+.rec-top{display:flex;align-items:center;gap:9px}
+.rec-id{flex:1;min-width:0}
+.rec-id h3{margin:0;font-size:14px;font-weight:750;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-id p{margin:3px 0 0;font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-sc{text-align:right;flex:none}
+.rec-sc b{font-size:19px;font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums;line-height:1}
+.rec-sc span{display:block;font-size:9px;color:var(--dim);margin-top:3px;letter-spacing:.06em}
+.rec-lane{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+.rec-lane em{font-style:normal;color:var(--blue);border:1px solid rgba(122,167,255,.3);background:rgba(122,167,255,.09);padding:2px 7px;border-radius:5px}
+.rec-lane .delta{margin-left:auto;color:var(--jade);font-size:10px;font-variant-numeric:tabular-nums}
+.rec-why{display:flex;flex-wrap:wrap;gap:5px;min-height:22px}
+.wc{font-size:10px;padding:3px 7px;border-radius:5px;border:1px solid transparent;line-height:1.25}
+.wc.good{color:#9fe6d2;background:rgba(95,211,176,.1);border-color:rgba(95,211,176,.2)}
+.wc.warn{color:#f0c78a;background:rgba(232,180,95,.1);border-color:rgba(232,180,95,.24)}
+.wc.tier{color:#f2d9a5;background:rgba(215,178,106,.12);border-color:rgba(215,178,106,.3)}
+.wc.lane{color:#b7ccff;background:rgba(122,167,255,.1);border-color:rgba(122,167,255,.22)}
+.rec-add{align-self:stretch;font-size:11.5px;font-weight:650;letter-spacing:.05em;padding:6px;border-radius:8px;
+  border:1px solid rgba(215,178,106,.32);color:var(--gold);background:rgba(215,178,106,.06);transition:.18s}
+.rec-add:hover{background:rgba(215,178,106,.16);color:var(--gold2)}
+.ban-card{border-color:rgba(224,121,106,.18)}
+.ban-card:hover{border-color:rgba(224,121,106,.38)}
+.ban-card .rec-sc b{color:#e0796a}
+.ban-tag{align-self:flex-start;font-size:10px;color:#f0a79a;border:1px solid rgba(224,121,106,.3);background:rgba(224,121,106,.08);padding:3px 9px;border-radius:6px;letter-spacing:.05em}
+.wc.bad{color:#f0a79a;background:rgba(224,121,106,.1);border-color:rgba(224,121,106,.22)}
+.rec-empty{border:1px dashed rgba(255,255,255,.12);border-radius:12px;padding:26px 18px;text-align:center;color:var(--dim);font-size:12px;line-height:1.8}
+.rec-empty b{color:var(--gold);font-weight:600}
+
+/* 规则 */
+.rules details{border-top:1px solid var(--line);padding:4px 0}
+.rules details:first-of-type{border-top:0}
+.rules summary{list-style:none;cursor:pointer;font-size:12px;font-weight:650;color:#cbd4e4;padding:10px 22px 10px 2px;position:relative;letter-spacing:.02em}
+.rules summary::-webkit-details-marker{display:none}
+.rules summary::after{content:"+";position:absolute;right:4px;top:8px;color:var(--gold);font-size:15px;transition:transform .2s}
+.rules details[open] summary::after{content:"−"}
+.rules-body{font-size:11px;color:#9facbf;line-height:1.85;padding:0 2px 12px}
+.rules-body ul{margin:6px 0 0;padding-left:15px}
+.rules-body li{margin-bottom:5px}
+.rules-body strong{color:#d8c397;font-weight:600}
+.kv{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.kv span{font-size:10px;color:#a9b4c6;border:1px solid var(--line);border-radius:5px;padding:2px 7px}
+
+footer{margin-top:26px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:10.5px;color:#5b6578;line-height:1.7}
+
+/* 动效 */
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(14px);opacity:0;pointer-events:none;
+  background:rgba(20,27,40,.96);border:1px solid rgba(215,178,106,.32);color:#f0e6cf;font-size:12px;
+  padding:9px 16px;border-radius:999px;box-shadow:0 12px 32px rgba(0,0,0,.5);transition:.25s;z-index:99;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:920px){
+  .grid{grid-template-columns:1fr;grid-template-areas:"picker" "diag" "rec" "ban" "rules"}
+  .diag{position:static}
+  .top{align-items:flex-start;flex-direction:column;gap:10px}
+  h1{font-size:25px}
+  .rec-list{grid-template-columns:1fr}
+  .shell{padding:22px 14px 44px}
+  .note{display:none}
+  .panel-head h2{font-size:14px}
+  .solid{padding:6px 12px;font-size:11.5px}
+  .panel{padding:15px 14px}
+  .score-row{gap:14px}
+  .slots{gap:5px}
+  .slot .hn{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="mark">阵</div>
+      <div>
+        <p class="eyebrow">HONOR OF KINGS · DRAFT HELPER</p>
+        <h1><span>阵容补齐助手</span></h1>
+      </div>
+    </div>
+    <p class="top-note">先保底 · 再针对 · 后修正</p>
+  </header>
+
+  <main class="grid">
+    <section class="panel picker" style="grid-area:picker;position:relative;z-index:6">
+      <div class="panel-head">
+        <h2>① 选择英雄</h2>
+        <div class="head-right">
+          <span class="count" id="count">0 / 5</span>
+          <button class="ghost" id="clearBtn">清空</button>
+        </div>
+      </div>
+      <div class="search">
+        <span class="search-ico">⌕</span>
+        <input id="heroInput" type="text" placeholder="输入英雄名，如「张飞」「澜」「光信」" autocomplete="off" spellcheck="false">
+        <div class="suggest" id="suggest"></div>
+      </div>
+      <div class="slot-grid" id="slotGrid"></div>
+      <div class="examples">
+        <span>试试：</span>
+        <button data-ex="后羿,貂蝉">后羿 + 貂蝉</button>
+        <button data-ex="澜,张飞">澜 + 张飞</button>
+        <button data-ex="鲁班七号,庄周,亚瑟">鲁班 + 庄周 + 亚瑟</button>
+        <button data-ex="司空震,敖隐">司空震 + 敖隐</button>
+      </div>
+      <p class="hint">选完人后可在下方分路槽位里手动调整位置；至少两位英雄开始推荐，最多五人，同一英雄的不同形态不可同时上场。</p>
+    </section>
+
+    <aside class="panel diag" id="diagPanel">
+      <div class="panel-head">
+        <h2>阵容体检</h2>
+        <span class="note" id="diagNote">等待选人</span>
+      </div>
+      <div id="diagBody"></div>
+    </aside>
+
+    <section class="panel" style="grid-area:rec">
+      <div class="panel-head">
+        <h2>② 推荐补齐</h2>
+        <div class="head-right">
+          <span class="note" id="recNote">至少两位英雄</span>
+          <button class="solid small" id="autoBtn">一键补满</button>
+        </div>
+      </div>
+      <div class="rec-list" id="recList"></div>
+    </section>
+
+    <section class="panel" style="grid-area:ban">
+      <div class="panel-head">
+        <h2>③ 推荐禁用</h2>
+        <span class="note" id="banNote">选人后按己方弱点给出禁人建议</span>
+      </div>
+      <div class="rec-list" id="banList"></div>
+    </section>
+
+    <section class="panel rules" style="grid-area:rules">
+      <div class="panel-head">
+        <h2>规则备忘</h2>
+        <span class="note">整理自附件《阵容选择的规则》</span>
+      </div>
+      <details open>
+        <summary>底线框架：五条不满足，先别点确定</summary>
+        <div class="rules-body">
+          <ul>
+            <li><strong>① 至少一个硬前排</strong>：坦边或硬辅，负责视野、承伤和站位。</li>
+            <li><strong>② 至少一个稳定硬控</strong>：击飞、眩晕、嘲讽、压制；减速不算，短控只算半个。</li>
+            <li><strong>③ 物伤与法伤不能单一</strong>：全物理或全法术，对面堆一种抗性就能压死全队。</li>
+            <li><strong>④ 至少一个能带线/清线的人</strong>：边路或打野能单带、推塔、快速清线。</li>
+            <li><strong>⑤ 核数控制在 1.5–2.5 个</strong>：全是核经济不够分，没核后期又缺终结能力。</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>围绕「谁是核」来配人</summary>
+        <div class="rules-body">
+          <ul>
+            <li><strong>野核</strong>：边路拿能抗压的战坦，中路拿清线快、肯让经济的工具人，辅助拿能探视野、能开团的硬辅。</li>
+            <li><strong>呆射</strong>：辅助优先张飞、太乙、牛魔这类保人强的；边路要能带线能开团；打野要能守后排。</li>
+            <li><strong>法核</strong>：边路补承伤，打野补物理，避免全队法术被一件魔女斗篷压死。</li>
+            <li><strong>工具人中单 / 蓝领野</strong>：已有大核时，这两个位置主动让经济、补控制和功能，别再抢核。</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>BP 顺序与克制机制</summary>
+        <div class="rules-body">
+          <ul>
+            <li>Ban 位优先级：补己方天生缺陷 → 拆对面已亮体系 → 禁版本毒瘤 → 最后才是高胜率热门。</li>
+            <li>选克制位通常是后手 counter：对面先亮核心机制，再用对应机制覆盖它。</li>
+          </ul>
+          <div class="kv">
+            <span>真伤克护盾/抗性</span><span>强控克多位移</span><span>格挡克飞行物</span>
+            <span>解控克控制链</span><span>爆发克持续回复</span><span>射程克短手阵地</span>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary>S44 强势点（仅作权重参考）</summary>
+        <div class="rules-body">
+          对抗路 司空震 / 哪吒 / 姬小满 / 大司命；中路 海月 / 扁鹊；打野 六耳 / 赵云；发育路 敖隐 / 百里守约；辅助 少司缘。
+          <div class="kv"><span>规则不变：先检查框架完整，再在框架内优先版本强势</span></div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <span>数据依据：附件英雄表（128 个形态）与《阵容选择的规则》；评分是按底线框架做的启发式估算，仅供参考。</span>
+    <span>单文件离线页面 · 无外部依赖</span>
+  </footer>
+</div>
+<div id="toast"></div>
+<script>
+
+
+const HEROES = [{"name":"元流之子（坦克）","champ":"元流之子","main":"坦克","sub":"先锋坦克","note":"称号“止戈之道”，连环击飞与团控承伤，可走对抗路或坦野","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"元流之子（法师）","champ":"元流之子","main":"法师","sub":"炮台法师","note":"称号“万妙之心”，远程消耗与持续法术输出","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"元流之子（射手）","champ":"元流之子","main":"射手","sub":"灵巧射手","note":"称号“沉舟之志”，兼具呆射手长与游射滑步位移、浮空机制，偏全能型射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"元流之子（辅助）","champ":"元流之子","main":"辅助","sub":"增益辅助","note":"称号“守望之诺”，团队增益与回复，功能性游走","lanes":["辅助"],"front":0.2,"cc":0.4,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复"]},{"name":"元流之子（刺客）","champ":"元流之子","main":"刺客","sub":"游斗刺客","note":"称号“破局之识”，高频位移切入，拉扯收割型打野","lanes":["打野"],"front":0.1,"cc":0.2,"engage":0.3,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"李信（光信/统御）","champ":"李信","main":"战士","sub":"重炮射手","note":"远程剑气Poke与范围爆发，依赖技能距离把控，可走发育路或对抗路","lanes":["对抗路","发育路"],"front":0.25,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[]},{"name":"李信（暗信/狂暴）","champ":"李信","main":"战士","sub":"狂战士","note":"近战带线牵制、免控回复与持续普攻，单带运营核心","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":1,"core":0.8,"frag":false,"strong":false,"tags":["回复","带线"]},{"name":"亚瑟","champ":"亚瑟","main":"战士","sub":"重装战士","note":"沉默与持续消耗，正面缠斗型基础战士","lanes":["对抗路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["沉默"]},{"name":"项羽","champ":"项羽","main":"坦克","sub":"守护坦克","note":"反手推控与承伤，保护阵型为主","lanes":["对抗路"],"front":1.0,"cc":0.6,"engage":0.45,"peel":1,"dmg":"物理","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"廉颇","champ":"廉颇","main":"坦克","sub":"先锋坦克","note":"连环控制与霸体开团，先手承伤","lanes":["对抗路","辅助"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":["开团"]},{"name":"白起","champ":"白起","main":"坦克","sub":"先锋坦克","note":"嘲讽强开，承伤与团控一体","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"庄周","champ":"庄周","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"群体解控与免伤，反手保护型","lanes":["辅助","对抗路"],"front":0.7,"cc":0.2,"engage":0.4,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["解控","免伤"]},{"name":"刘禅","champ":"刘禅","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"推塔干扰与连环控制，保护与推进兼备","lanes":["辅助"],"front":1.0,"cc":0.8,"engage":0.7,"peel":1,"dmg":"法术","wave":0.6,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["推进"]},{"name":"张飞","champ":"张飞","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"护盾保人与变身反开，守护属性突出","lanes":["辅助"],"front":1.0,"cc":0.75,"engage":0.85,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["护盾"]},{"name":"牛魔","champ":"牛魔","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"被动双抗与反手大控，保护型前排","lanes":["辅助"],"front":1.0,"cc":0.75,"engage":0.8,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"程咬金","champ":"程咬金","main":"坦克","sub":"狂战士","note":"带线牵制与高额回复，持续作战型坦边","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":1,"core":0.8,"frag":false,"strong":false,"tags":["回复","带线"]},{"name":"东皇太一","champ":"东皇太一","main":"坦克/法师","sub":"守护坦克/进攻辅助","note":"大招压制强开，同时具备反手保C能力","lanes":["辅助","对抗路"],"front":1.0,"cc":1.0,"engage":0.9,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["压制"]},{"name":"太乙真人","champ":"太乙真人","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"复活与加钱机制，守护核心的战术型坦辅","lanes":["辅助"],"front":0.9,"cc":0.75,"engage":0.55,"peel":1.0,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["复活"]},{"name":"钟馗","champ":"钟馗","main":"坦克/法师","sub":"控场法师/进攻辅助","note":"钩子先手，远距离控制创造团战机会","lanes":["辅助","中路"],"front":0.35,"cc":1.0,"engage":1,"peel":0.45,"dmg":"法术","wave":0.7,"split":0.2,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"苏烈","champ":"苏烈","main":"坦克/辅助","sub":"守护坦克/守护辅助","note":"被动复活与连环控制，可反手可先手","lanes":["辅助","对抗路"],"front":1.0,"cc":0.8,"engage":0.9,"peel":1,"dmg":"法术","wave":0.4,"split":0.3,"core":0.0,"frag":false,"strong":false,"tags":["复活"]},{"name":"夏侯惇","champ":"夏侯惇","main":"坦克/战士","sub":"先锋坦克","note":"全能型坦边，兼具承伤、控制与一定输出","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.3,"frag":false,"strong":false,"tags":[]},{"name":"吕布","champ":"吕布","main":"坦克/战士","sub":"重装战士","note":"真实伤害与附魔机制，正面站场型重装","lanes":["对抗路"],"front":0.85,"cc":0.45,"engage":0.8,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["真伤"]},{"name":"猪八戒","champ":"猪八戒","main":"坦克","sub":"先锋坦克","note":"回血承伤与地形控制，前排搅局者","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.55,"split":0.4,"core":0.3,"frag":false,"strong":false,"tags":[]},{"name":"蒙恬","champ":"蒙恬","main":"坦克/战士","sub":"先锋坦克/重装战士","note":"防御姿态正面抗压，也可先手开团","lanes":["对抗路"],"front":1.0,"cc":0.85,"engage":0.95,"peel":0.4,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["开团"]},{"name":"阿古朵","champ":"阿古朵","main":"坦克/打野","sub":"先锋坦克","note":"召唤物推进与承伤，野区节奏型坦系打野","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.75,"split":0.4,"core":0.0,"frag":false,"strong":false,"tags":["推进"]},{"name":"戈娅","champ":"戈娅","main":"坦克/射手","sub":"重炮射手","note":"沙舟机动与持续消耗，输出模式偏重炮型","lanes":["发育路"],"front":0.15,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[]},{"name":"大司命","champ":"大司命","main":"坦克/战士","sub":"先锋坦克/刺杀战士","note":"斩杀机制与近身缠斗，可承伤也可切入","lanes":["对抗路","打野"],"front":1.0,"cc":0.85,"engage":0.9,"peel":0.4,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":true,"tags":[]},{"name":"赵云","champ":"赵云","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"七进七出与稳定击飞，半肉切入型","lanes":["打野","对抗路"],"front":0.3,"cc":0.8,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":true,"tags":[]},{"name":"花木兰","champ":"花木兰","main":"战士","sub":"刺杀战士","note":"轻剑沉默重剑霸体，高操作刺杀型战边","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["沉默"]},{"name":"铠","champ":"铠","main":"战士","sub":"重装战士/刺杀战士","note":"大招格挡承伤，也可开大切入后排","lanes":["对抗路","打野"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["格挡"]},{"name":"老夫子","champ":"老夫子","main":"战士","sub":"狂战士","note":"捆绑单挑与免伤，持续站撸型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["免伤"]},{"name":"曹操","champ":"曹操","main":"战士","sub":"狂战士","note":"三段位移与高额吸血，持续作战型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["位移"]},{"name":"宫本武藏","champ":"宫本武藏","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"锁定击飞与一技能格挡，切入型战士","lanes":["打野","对抗路"],"front":0.3,"cc":0.8,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":["格挡"]},{"name":"关羽","champ":"关羽","main":"战士","sub":"重装战士/冲锋战士","note":"冲锋姿态强开团，也可正面承压","lanes":["对抗路"],"front":0.85,"cc":0.8,"engage":1.0,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":["开团"]},{"name":"马超","champ":"马超","main":"战士","sub":"刺杀战士","note":"高速拉扯与强化普攻，机动型战边","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"曜","champ":"曜","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"星削机制与多段位移，灵活拉扯型","lanes":["打野","对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"狂铁","champ":"狂铁","main":"战士","sub":"狂战士","note":"能量强化与护盾回复，近身持续压制","lanes":["对抗路"],"front":0.5,"cc":0.8,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["压制","回复","护盾"]},{"name":"孙策","champ":"孙策","main":"战士","sub":"冲锋战士","note":"开船远程先手，强力开团型战边","lanes":["对抗路"],"front":0.6,"cc":0.8,"engage":1.0,"peel":0.2,"dmg":"物理","wave":0.6,"split":0.5,"core":0.5,"frag":false,"strong":false,"tags":["开团"]},{"name":"云中君","champ":"云中君","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"飞行无视地形，拉扯切入型打野","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"澜","champ":"澜","main":"战士/刺客","sub":"刺杀战士/游斗刺客","note":"潜水突进与收割刷新，游斗收割型","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"夏洛特","champ":"夏洛特","main":"战士","sub":"刺杀战士","note":"七星光芒剑与免伤，连招切入型","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["免伤"]},{"name":"司空震","champ":"司空震","main":"战士/法师","sub":"狂战士/炮台法师","note":"雷霆普攻持续输出，可对抗路可中路","lanes":["对抗路","中路"],"front":0.5,"cc":0.35,"engage":0.4,"peel":0.2,"dmg":"混合","wave":0.85,"split":0.9,"core":0.8,"frag":false,"strong":true,"tags":[]},{"name":"镜","champ":"镜","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"镜像换位与碎片爆发，高机动刺杀","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"橘右京","champ":"橘右京","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"居合拔刀与远程消耗，刺客型战边","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"杨戬","champ":"杨戬","main":"战士","sub":"狂战士","note":"真实伤害与回复，近身缠斗型","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["真伤","回复"]},{"name":"达摩","champ":"达摩","main":"战士","sub":"狂战士/刺杀战士","note":"上墙控制与连招爆发，可站撸可切入","lanes":["对抗路","打野"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"刘备","champ":"刘备","main":"战士","sub":"狂战士","note":"贴脸霰弹与护盾，近身持续输出","lanes":["打野","对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["护盾"]},{"name":"蚩奼","champ":"蚩奼","main":"战士","sub":"狂战士/冲锋战士","note":"调整后偏持续输出与正面作战","lanes":["对抗路"],"front":0.6,"cc":0.8,"engage":1.0,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"盘古","champ":"盘古","main":"战士","sub":"狂战士","note":"缴械机制与流血，克制普攻型英雄","lanes":["对抗路"],"front":0.5,"cc":0.3,"engage":0.4,"peel":0.2,"dmg":"物理","wave":0.8,"split":0.9,"core":0.8,"frag":false,"strong":false,"tags":["缴械"]},{"name":"亚连","champ":"亚连","main":"战士","sub":"重装战士/刺杀战士","note":"双剑连击与免伤，可正面可切入","lanes":["对抗路","打野"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"物理","wave":0.75,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["免伤"]},{"name":"影","champ":"影","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"高机动近身爆发，切入型战士","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"裴擒虎","champ":"裴擒虎","main":"刺客/战士","sub":"游斗刺客/刺杀战士","note":"人虎双形态切换，前期节奏型","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"雅典娜","champ":"雅典娜","main":"战士/刺客","sub":"刺杀战士/爆发刺客","note":"枪盾连刺与免控突进，切入型","lanes":["打野","对抗路"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"弗洛伦","champ":"弗洛伦","main":"战士","sub":"刺杀战士","note":"多段位移对抗路战士，机动切入型","lanes":["对抗路"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":0.8,"frag":false,"strong":false,"tags":["位移"]},{"name":"阿轲","champ":"阿轲","main":"刺客","sub":"爆发刺客","note":"背刺暴击与刷新机制，收割型刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"娜可露露","champ":"娜可露露","main":"刺客","sub":"爆发刺客","note":"鹰眼标记与百分比伤害，瞬间爆发","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"兰陵王","champ":"兰陵王","main":"刺客","sub":"爆发刺客","note":"隐身先手与单体爆发，脆皮威胁","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.65,"peel":0,"dmg":"物理","wave":0.5,"split":0.45,"core":1.0,"frag":false,"strong":false,"tags":["隐身"]},{"name":"孙悟空","champ":"孙悟空","main":"刺客/战士","sub":"爆发刺客/刺杀战士","note":"暴击强化普攻，简单直接的爆发切入","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"韩信","champ":"韩信","main":"刺客","sub":"爆发刺客/游斗刺客","note":"多段位移与挑飞，节奏型游斗刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"李白","champ":"李白","main":"刺客","sub":"爆发刺客/游斗刺客","note":"不可选中与解锁大招，拉扯消耗型","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"百里玄策","champ":"百里玄策","main":"刺客","sub":"爆发刺客/游斗刺客","note":"钩镰拉扯与狂化收割，节奏型刺客","lanes":["打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"元歌","champ":"元歌","main":"刺客","sub":"爆发刺客/刺杀战士","note":"傀儡操控与本体换位，高操作刺杀","lanes":["对抗路","打野"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"物理","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"司马懿","champ":"司马懿","main":"刺客/法师","sub":"游斗刺客/突袭法师","note":"灵体切入与法术爆发，法刺型打野/中单","lanes":["打野","中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"露娜","champ":"露娜","main":"战士/刺客","sub":"游斗刺客/刺杀战士","note":"月下无限连，高机动法系拉扯","lanes":["打野"],"front":0.3,"cc":0.3,"engage":0.3,"peel":0.15,"dmg":"法术","wave":0.6,"split":0.8,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"暃","champ":"暃","main":"刺客","sub":"游斗刺客","note":"上墙机制与远程消耗，地形型刺客","lanes":["打野"],"front":0.1,"cc":0.2,"engage":0.3,"peel":0,"dmg":"物理","wave":0.5,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"周瑜","champ":"周瑜","main":"法师","sub":"阵地法师","note":"火区蔓延与持续灼烧，阵地压制","lanes":["中路"],"front":0.15,"cc":0.5,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["压制"]},{"name":"嫦娥","champ":"嫦娥","main":"法师","sub":"阵地法师","note":"法力护盾与近身爆发，法坦型阵地","lanes":["中路","打野"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["护盾"]},{"name":"弈星","champ":"弈星","main":"法师","sub":"阵地法师","note":"棋盘封锁与区域控制，阵地型","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"扁鹊","champ":"扁鹊","main":"法师","sub":"阵地法师","note":"毒层叠加与持续伤害，阵地消耗","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":true,"tags":[]},{"name":"海诺","champ":"海诺","main":"法师/战士","sub":"阵地法师/重装战士","note":"远程消耗与近战承伤双形态","lanes":["中路","对抗路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"混合","wave":0.95,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"米莱狄","champ":"米莱狄","main":"法师","sub":"阵地法师","note":"机械仆从推进，阵地型法师","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":1,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["推进"]},{"name":"王维","champ":"王维","main":"法师","sub":"阵地法师","note":"水墨领域持续伤害与减速，区域控制","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"张良","champ":"张良","main":"法师","sub":"控场法师","note":"大招压制，单体强控型中单/辅助","lanes":["中路","辅助"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["压制"]},{"name":"王昭君","champ":"王昭君","main":"法师","sub":"控场法师/战术辅助","note":"冰冻与大范围减速，可中可辅","lanes":["中路","辅助"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.7,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"甄姬","champ":"甄姬","main":"法师","sub":"控场法师","note":"弹射冰冻与水球控制，团控型","lanes":["中路"],"front":0.2,"cc":1,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"女娲","champ":"女娲","main":"法师","sub":"控场法师/炮台法师","note":"矩阵封锁与超远程支援，控场+炮台","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"金蝉","champ":"金蝉","main":"法师","sub":"控场法师","note":"紧箍限制位移，功能型控制法师","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["位移"]},{"name":"杨玉环","champ":"杨玉环","main":"法师","sub":"控场法师","note":"眩晕与团队回复，功能型中单","lanes":["中路"],"front":0.2,"cc":0.8,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":["回复"]},{"name":"墨子","champ":"墨子","main":"法师","sub":"控场法师/进攻辅助","note":"远程炮击与大招群控，可中可辅","lanes":["中路","辅助"],"front":0.35,"cc":1.0,"engage":0.6,"peel":0.45,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"不知火舞","champ":"不知火舞","main":"法师/刺客","sub":"突袭法师","note":"扇子消耗与连招切入，法刺型中单","lanes":["中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[]},{"name":"上官婉儿","champ":"上官婉儿","main":"法师/刺客","sub":"突袭法师","note":"飞天不可选中，法刺型切入","lanes":["中路"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0,"dmg":"法术","wave":0.6,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[]},{"name":"貂蝉","champ":"貂蝉","main":"法师/刺客","sub":"突袭法师/刺杀战士","note":"真实伤害与高频位移，持续法刺","lanes":["中路"],"front":0.3,"cc":0.3,"engage":0.45,"peel":0.15,"dmg":"混合","wave":0.6,"split":0.8,"core":0.85,"frag":false,"strong":false,"tags":["真伤","位移"]},{"name":"干将莫邪","champ":"干将莫邪","main":"法师","sub":"炮台法师","note":"飞剑交汇，超远距离爆发炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"沈梦溪","champ":"沈梦溪","main":"法师","sub":"炮台法师","note":"炸弹存储与远程支援，炮台型","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"嬴政","champ":"嬴政","main":"法师","sub":"炮台法师","note":"飞剑扫射与超远大招，远程压制","lanes":["中路"],"front":0,"cc":0.3,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":["压制"]},{"name":"小乔","champ":"小乔","main":"法师","sub":"炮台法师","note":"扇子消耗与击飞，中距离爆发","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"安琪拉","champ":"安琪拉","main":"法师","sub":"炮台法师","note":"火球眩晕与大招激光，爆发型炮台","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"妲己","champ":"妲己","main":"法师","sub":"炮台法师","note":"锁定爆发与简单连招，单体炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"姜子牙","champ":"姜子牙","main":"法师","sub":"炮台法师","note":"远程波与降防，功能型炮台","lanes":["中路","辅助"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"武则天","champ":"武则天","main":"法师","sub":"炮台法师","note":"全图大招与连环控制，远程支援","lanes":["中路"],"front":0,"cc":0.8,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":false,"tags":[]},{"name":"诸葛亮","champ":"诸葛亮","main":"法师","sub":"炮台法师/突袭法师","note":"远程消耗与收割刷新，可炮台可切入","lanes":["中路"],"front":0.1,"cc":0.35,"engage":0.45,"peel":0,"dmg":"法术","wave":0.85,"split":0.4,"core":0.85,"frag":false,"strong":false,"tags":[]},{"name":"海月","champ":"海月","main":"法师","sub":"炮台法师","note":"幻境单挑与远程消耗，阵地型炮台","lanes":["中路"],"front":0,"cc":0.35,"engage":0.1,"peel":0,"dmg":"法术","wave":0.85,"split":0.3,"core":0.8,"frag":false,"strong":true,"tags":[]},{"name":"西施","champ":"西施","main":"法师","sub":"控场法师","note":"牵引控制，功能型节奏中单","lanes":["中路"],"front":0.2,"cc":1.0,"engage":0.65,"peel":0.4,"dmg":"法术","wave":0.7,"split":0.2,"core":0.35,"frag":false,"strong":false,"tags":[]},{"name":"高渐离","champ":"高渐离","main":"法师","sub":"阵地法师/突袭法师","note":"大招免伤与近身AOE，团战型法核","lanes":["中路"],"front":0.15,"cc":0.4,"engage":0.45,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.85,"frag":false,"strong":false,"tags":["免伤"]},{"name":"梦奇","champ":"梦奇","main":"法师/战士","sub":"阵地法师/重装战士","note":"质量机制，AP消耗或AD承伤","lanes":["对抗路","中路"],"front":0.85,"cc":0.45,"engage":0.5,"peel":0.35,"dmg":"混合","wave":0.95,"split":0.75,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"芈月","champ":"芈月","main":"法师","sub":"阵地法师","note":"链子吸血与无法选中，线霸型法坦","lanes":["对抗路","中路"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":[]},{"name":"洛里昂","champ":"洛里昂","main":"法师","sub":"阵地法师","note":"区域型法术压制","lanes":["中路"],"front":0.15,"cc":0.8,"engage":0.2,"peel":0.1,"dmg":"法术","wave":0.95,"split":0.45,"core":0.6,"frag":false,"strong":false,"tags":["压制"]},{"name":"后羿","champ":"后羿","main":"射手","sub":"连珠射手","note":"分裂箭与高攻速持续输出，呆射代表","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"鲁班七号","champ":"鲁班七号","main":"射手","sub":"连珠射手","note":"扫射百分比伤害，高输出无位移","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":["位移"]},{"name":"狄仁杰","champ":"狄仁杰","main":"射手","sub":"连珠射手","note":"令牌解控与持续普攻，自保型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["解控"]},{"name":"虞姬","champ":"虞姬","main":"射手","sub":"连珠射手","note":"二技能物理免疫，抗压型连珠射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"艾琳","champ":"艾琳","main":"射手","sub":"灵巧射手","note":"法术伤害与机动拉扯，灵巧型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"法术","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"李元芳","champ":"李元芳","main":"射手/刺客","sub":"连珠射手/爆发刺客","note":"标记爆发与位移，可发育可打野","lanes":["发育路","打野"],"front":0.1,"cc":0.3,"engage":0.45,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"成吉思汗","champ":"成吉思汗","main":"射手","sub":"连珠射手","note":"草丛加速与视野，节奏型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["视野"]},{"name":"黄忠","champ":"黄忠","main":"射手","sub":"连珠射手","note":"架炮超远射程，阵地型连珠","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"伽罗","champ":"伽罗","main":"射手","sub":"连珠射手","note":"超远射程与减速，远程持续压制","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":["压制"]},{"name":"莱西奥","champ":"莱西奥","main":"射手","sub":"连珠射手","note":"烟雾弹与空中射击，持续输出型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"苍","champ":"苍","main":"射手","sub":"连珠射手","note":"狼魂机制与持续伤害","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"敖隐","champ":"敖隐","main":"射手","sub":"连珠射手","note":"无法选中与控制回血，技能型持续输出","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":true,"tags":[]},{"name":"卢雅那","champ":"卢雅那","main":"射手","sub":"连珠射手","note":"环刃追踪与致盲机制，后期持续伤害突出","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":true,"strong":false,"tags":[]},{"name":"孙尚香","champ":"孙尚香","main":"射手","sub":"重炮射手","note":"翻滚强化炮击，单次爆发型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":false,"strong":false,"tags":[]},{"name":"百里守约","champ":"百里守约","main":"射手","sub":"重炮射手","note":"狙击消耗与视野，超远重炮型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":true,"strong":true,"tags":["视野"]},{"name":"蒙犽","champ":"蒙犽","main":"射手","sub":"重炮射手","note":"机枪扫射与导弹支援，火力压制型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0,"dmg":"物理","wave":0.65,"split":0.4,"core":0.9,"frag":true,"strong":false,"tags":["压制"]},{"name":"公孙离","champ":"公孙离","main":"射手","sub":"灵巧射手","note":"纸伞换位，最高机动性射手","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":[]},{"name":"马可波罗","champ":"马可波罗","main":"射手","sub":"灵巧射手","note":"位移与真实伤害，灵活消耗型","lanes":["发育路"],"front":0,"cc":0.1,"engage":0,"peel":0.1,"dmg":"物理","wave":0.6,"split":0.5,"core":1.0,"frag":false,"strong":false,"tags":["真伤","位移"]},{"name":"蔡文姬","champ":"蔡文姬","main":"辅助","sub":"守护辅助/增益辅助","note":"群体回复与双抗增益，保护型奶辅","lanes":["辅助"],"front":0.2,"cc":0.5,"engage":0.2,"peel":1,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复"]},{"name":"孙膑","champ":"孙膑","main":"辅助","sub":"战术辅助","note":"加速与时光倒流，运营型战术辅助","lanes":["辅助"],"front":0.2,"cc":0.3,"engage":0.5,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"大乔","champ":"大乔","main":"辅助","sub":"战术辅助","note":"传送与召唤，体系型战术核心","lanes":["辅助"],"front":0.15,"cc":0.25,"engage":0.4,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"鬼谷子","champ":"鬼谷子","main":"辅助","sub":"进攻辅助","note":"群体隐身与拉扯，强开团型","lanes":["辅助"],"front":0.3,"cc":0.85,"engage":1.0,"peel":0.45,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["隐身","开团"]},{"name":"瑶","champ":"瑶","main":"辅助","sub":"增益辅助","note":"附身护盾，单体增益型","lanes":["辅助"],"front":0.15,"cc":0.4,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["护盾"]},{"name":"明世隐","champ":"明世隐","main":"辅助","sub":"增益辅助","note":"链子属性加成，挂件型增益","lanes":["辅助"],"front":0.15,"cc":0.3,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"盾山","champ":"盾山","main":"辅助","sub":"进攻辅助/守护辅助","note":"举盾格挡与二闪开团，攻守兼备","lanes":["辅助"],"front":0.8,"cc":0.85,"engage":1.0,"peel":1.0,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["格挡","开团"]},{"name":"鲁班大师","champ":"鲁班大师","main":"辅助","sub":"进攻辅助","note":"链子位移与拉人，开团型功能辅","lanes":["辅助"],"front":0.45,"cc":0.85,"engage":0.95,"peel":0.45,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["位移","开团"]},{"name":"朵莉亚","champ":"朵莉亚","main":"辅助/法师","sub":"增益辅助","note":"刷新队友大招，体系型增益","lanes":["辅助"],"front":0.2,"cc":0.35,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":[]},{"name":"少司缘","champ":"少司缘","main":"辅助/战士","sub":"增益辅助","note":"经济偷取与标记增益，功能型游走","lanes":["辅助"],"front":0.25,"cc":0.4,"engage":0.4,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":true,"tags":[]},{"name":"桑启","champ":"桑启","main":"辅助","sub":"增益辅助","note":"萤火虫回复与草丛位移，治疗型增益","lanes":["辅助"],"front":0.2,"cc":0.3,"engage":0.2,"peel":0.9,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["回复","位移"]},{"name":"空空儿","champ":"空空儿","main":"辅助/战士","sub":"进攻辅助/战术辅助","note":"偷取装备与多段位移，机制型游走","lanes":["辅助"],"front":0.3,"cc":0.85,"engage":0.8,"peel":0.7,"dmg":"法术","wave":0.2,"split":0.1,"core":0.0,"frag":false,"strong":false,"tags":["位移"]},{"name":"大禹","champ":"大禹","main":"辅助/坦克","sub":"先锋坦克/守护坦克/冲锋战士","note":"重做后功能型坦辅，鼎提供传送、视野与回复，兼具开团承伤","lanes":["辅助"],"front":1.0,"cc":0.85,"engage":1.0,"peel":0.9,"dmg":"法术","wave":0.6,"split":0.5,"core":0.2,"frag":false,"strong":false,"tags":["回复","开团","视野"]}];
+
+
+</script>
+<script>
+
+
+/* ---------- 阵容推荐引擎 ---------- */
+const LANES = ['对抗路','打野','中路','发育路','辅助'];
+const LANE_SHORT = {'对抗路':'对抗路','打野':'打野','中路':'中路','发育路':'发育路','辅助':'辅助'};
+const clamp = (x,min=0,max=1)=> Math.max(min, Math.min(max, x));
+const sum = a => a.reduce((x,y)=>x+y,0);
+
+/* 给一组英雄分配分路（允许重叠，但尽量铺满五路） */
+function assignLanes(heroes){
+  const n = heroes.length;
+  if(!n) return [];
+  let best = null, bestScore = -1e9;
+  const cur = [];
+  function dfs(i){
+    if(i === n){
+      const count = {};
+      cur.forEach(l => count[l] = (count[l]||0)+1);
+      const distinct = Object.keys(count).length;
+      let s = distinct * 9;
+      for(const l in count) if(count[l] > 1) s -= (count[l]-1) * 7;
+      cur.forEach((l,k)=>{ if(heroes[k].lanes[0] === l) s += 2; });
+      if(s > bestScore){ bestScore = s; best = cur.slice(); }
+      return;
+    }
+    for(const l of heroes[i].lanes){ cur.push(l); dfs(i+1); cur.pop(); }
+  }
+  dfs(0);
+  return best || [];
+}
+
+function evaluate(heroes, fixedAssign){
+  const n = heroes.length;
+  const assign = (fixedAssign && fixedAssign.length === n) ? fixedAssign.slice() : assignLanes(heroes);
+  const laneCount = {};
+  assign.forEach(l => laneCount[l] = (laneCount[l]||0)+1);
+  const covered = Object.keys(laneCount);
+  const slots = LANES.map(l=>{
+    const idx = assign.findIndex(a=>a===l);
+    return {lane:l, hero: idx>=0 ? heroes[idx] : null};
+  });
+
+  const frontMax = Math.max(0, ...heroes.map(h=>h.front));
+  const frontCount = heroes.filter(h=>h.front>=0.75).length;
+  const ccMax = Math.max(0, ...heroes.map(h=>h.cc));
+  const ccSum = sum(heroes.map(h=>h.cc));
+  const peelMax = Math.max(0, ...heroes.map(h=>h.peel));
+  const engageMax = Math.max(0, ...heroes.map(h=>h.engage));
+  const lineMax = Math.max(0, ...heroes.map(h=>Math.max(h.wave, h.split)));
+  const waveMax = Math.max(0, ...heroes.map(h=>h.wave));
+  const splitMax = Math.max(0, ...heroes.map(h=>h.split));
+  const coreSum = sum(heroes.map(h=>h.core));
+  const strongCount = heroes.filter(h=>h.strong).length;
+
+  let phys = 0, mag = 0;
+  heroes.forEach(h=>{
+    const w = h.core > 0 ? h.core : 0.12;
+    if(h.dmg === '物理') phys += w;
+    else if(h.dmg === '法术') mag += w;
+    else if(h.dmg === '混合'){ phys += w/2; mag += w/2; }
+  });
+  const dmgTotal = phys + mag;
+  const physShare = dmgTotal ? phys/dmgTotal : 0;
+  const magShare = dmgTotal ? mag/dmgTotal : 0;
+
+  const fragHero = heroes.find(h=>h.frag) || null;
+  const lanesCovered = covered.length;
+  const dupLanes = assign.length - lanesCovered;
+
+  /* 各维度完成度 0~1 */
+  const fFront = clamp(frontMax/0.8);
+  const fCc = clamp(ccSum/1.0);
+  const fEngage = clamp(engageMax/0.85);
+  const fDmg = (phys===0 || mag===0) ? 0 : clamp(Math.min(physShare, magShare)/0.2);
+  const fLine = clamp(lineMax/0.9);
+  const fCore = coreSum <= 2.5 ? clamp(coreSum/1.5) : clamp(1-(coreSum-2.5)/1.4);
+  const fLane = clamp(lanesCovered/5);
+  const fPeel = fragHero ? clamp(peelMax/0.9) : 1;
+
+  const raw = 22*fFront + 18*fCc + 6*fEngage + 18*fDmg + 12*fLine + 16*fCore + 6*fLane + 4*fPeel
+            + Math.min(2, strongCount*0.6);
+  const completeness = 0.7 + 0.3 * Math.min(1, n/5);
+  const score = Math.round(clamp(raw,0,100) * completeness);
+
+  const st = (f)=> f>=0.97 ? 'ok' : (f>=0.45 ? 'weak' : 'bad');
+  const status = {
+    front: st(fFront),
+    cc: st(fCc),
+    dmg: (phys===0||mag===0) ? 'bad' : st(fDmg),
+    line: st(fLine),
+    core: st(fCore),
+    lane: lanesCovered===5 && dupLanes===0 ? 'ok' : (lanesCovered>=4 ? 'weak' : 'bad'),
+    peel: st(fPeel)
+  };
+
+  return {
+    heroes, assign, laneCount, slots, covered,
+    score, raw, completeness, grade: score>=90?'S':score>=78?'A':score>=62?'B':'C',
+    frontMax, frontCount, ccMax, ccSum, peelMax, engageMax, lineMax, waveMax, splitMax,
+    coreSum, phys, mag, physShare, magShare, strongCount,
+    fragHero, lanesCovered, dupLanes, status,
+    f: {front:fFront, cc:fCc, engage:fEngage, dmg:fDmg, line:fLine, core:fCore, lane:fLane, peel:fPeel}
+  };
+}
+
+function gapList(m){
+  const out = [];
+  if(m.status.front !== 'ok') out.push(m.status.front==='bad' ? '硬前排缺失' : '前排偏软');
+  if(m.status.cc !== 'ok') out.push(m.status.cc==='bad' ? '没有稳定硬控' : '硬控不足');
+  if(m.status.dmg !== 'ok') out.push(m.phys===0 ? '全队零物理伤害' : (m.mag===0 ? '全队零法术伤害' : '伤害构成失衡'));
+  if(m.status.line !== 'ok') out.push(m.status.line==='bad' ? '没人能带线清线' : '带线能力偏弱');
+  if(m.status.core !== 'ok') out.push(m.coreSum < 1.5 ? '缺少核心/终结能力'
+    : (m.status.core === 'weak' ? '核数略多' : '核太多、经济不够分'));
+  if(m.status.peel !== 'ok') out.push(m.status.peel==='bad' ? '无位移射手没人保' : '保人能力偏弱');
+  if(m.engageMax < 0.85 && m.heroes.length >= 3) out.push('缺少强开团');
+  return out;
+}
+
+function reasonsFor(base, after, cand){
+  const r = [];
+  if(base.status.front !== 'ok' && after.status.front === 'ok') r.push({t:'补齐硬前排', k:'good'});
+  else if(base.f.front < 0.6 && after.f.front >= 0.6) r.push({t:'补上能扛的前排', k:'good'});
+  if(base.status.cc !== 'ok' && after.status.cc === 'ok' && cand.cc >= 0.6) r.push({t:'补足硬控链', k:'good'});
+  if(base.engageMax < 0.85 && after.engageMax >= 0.85 && cand.engage >= 0.8) r.push({t:'补上开团先手', k:'good'});
+  if(base.physShare < 0.22 && after.physShare >= 0.22 && cand.dmg !== '法术') r.push({t:'补上物理伤害', k:'good'});
+  if(base.magShare < 0.22 && after.magShare >= 0.22 && cand.dmg !== '物理') r.push({t:'补上法术伤害', k:'good'});
+  if(base.status.line !== 'ok' && after.status.line === 'ok') r.push({t:'补上带线清线', k:'good'});
+  if(base.status.core !== 'ok' && after.status.core === 'ok') r.push({t: base.coreSum < 1.5 ? '补足核心输出' : '核数回到合理区间', k:'good'});
+  if(base.coreSum >= 2.5 && cand.core >= 0.9) r.push({t:'再加一个大核，经济偏紧', k:'warn'});
+  if(base.status.peel !== 'ok' && after.status.peel === 'ok') r.push({t:'给无位移射手保人', k:'good'});
+  if(cand.strong) r.push({t:'S44 版本强势', k:'tier'});
+  const newLane = cand.lanes.find(l=>!base.assign.includes(l));
+  if(newLane) r.push({t:'填上'+LANE_SHORT[newLane]+'空位', k:'lane'});
+  return r.slice(0,4);
+}
+
+const GAP_W = {front:22, cc:18, dmg:18, line:12, core:16, peel:4, engage:6};
+
+/* 加入该英雄后，当前已有缺口被覆盖的权重 */
+function gapCovered(base, after, cand){
+  let covered = 0;
+  if(base.status.front!=='ok' && after.status.front==='ok') covered += GAP_W.front;
+  if(base.status.cc!=='ok' && after.status.cc==='ok' && cand.cc>=0.6) covered += GAP_W.cc;
+  if(base.status.dmg!=='ok'){
+    if(base.physShare<0.22 && after.physShare>=0.22 && cand.dmg!=='法术') covered += GAP_W.dmg/2;
+    if(base.magShare<0.22 && after.magShare>=0.22 && cand.dmg!=='物理') covered += GAP_W.dmg/2;
+  }
+  if(base.status.line!=='ok' && after.status.line==='ok') covered += GAP_W.line;
+  if(base.status.core!=='ok' && after.status.core==='ok') covered += GAP_W.core;
+  if(base.status.peel!=='ok' && after.status.peel==='ok') covered += GAP_W.peel;
+  if(base.engageMax<0.85 && after.engageMax>=0.85) covered += GAP_W.engage;
+  return covered;
+}
+
+function recommend(selected, pool, fixedAssign){
+  if(selected.length < 2) return {primary:[], backup:[]};
+  const pickedChamps = new Set(selected.map(h=>h.champ));
+  const base = evaluate(selected, fixedAssign);
+  const uncovered = LANES.filter(l=>!base.assign.includes(l));
+  let baseGapW = Object.entries(base.status).reduce((s,[k,st])=> s + (st!=='ok' ? (GAP_W[k]||0) : 0), 0);
+  if(base.engageMax < 0.85) baseGapW += GAP_W.engage;
+
+  const list = [];
+  for(const h of pool){
+    if(pickedChamps.has(h.champ)) continue;
+    if(selected.length >= 5) continue;
+    const after = evaluate(selected.concat([h]));
+    const fillLane = h.lanes.find(l=>uncovered.includes(l)) || null;
+    const primaryUncovered = uncovered.includes(h.lanes[0]);
+    const covered = gapCovered(base, after, h);
+    const gapRatio = baseGapW > 0 ? covered / baseGapW : 0;
+    let degree = Math.round(clamp((fillLane ? 40 : 10) + 50*gapRatio + (h.strong ? 5 : 0), 0, 100));
+    let pen = 0;
+    if(base.coreSum >= 2.5 && h.core >= 0.9) pen += 8;   // 核位已挤，再加核减分
+    const matchVal = degree*10 + after.score*0.25 - pen + (primaryUncovered ? 6 : 0);
+    const reasons = reasonsFor(base, after, h);
+    const lane = fillLane || h.lanes[0];
+    list.push({hero:h, after, reasons, lane, delta: after.raw - base.raw, degree, matchVal, fillLane, covered});
+  }
+  list.sort((a,b)=> b.matchVal - a.matchVal || b.degree - a.degree || b.after.score - a.after.score
+              || (b.hero.strong?1:0)-(a.hero.strong?1:0));
+  const primary = [], perLane = {};
+  for(const item of list){
+    if(!item.fillLane) continue;
+    const c = perLane[item.lane] || 0;
+    if(c >= 2) continue;
+    perLane[item.lane] = c + 1;
+    primary.push(item);
+    if(primary.length >= 4) break;
+  }
+  /* 确保每个空位位置至少有一个候选 */
+  for(const lane of uncovered){
+    if(primary.some(p=>p.lane===lane)) continue;
+    const cand = list.find(x=>x.fillLane===lane && !primary.includes(x));
+    if(cand && primary.length < 5){ primary.push(cand); perLane[lane]=(perLane[lane]||0)+1; }
+  }
+  const backup = list.filter(x=>!primary.includes(x)).slice(0,3);
+  return {primary, backup};
+}
+
+/* ---------- 禁用推荐：按己方阵容的天生弱点，找最克制我方的英雄 ---------- */
+const MOBILE_CORE = ['貂蝉','露娜','上官婉儿','马超','韩信','曜','澜','李白','公孙离','马可波罗',
+  '司马懿','暃','雅典娜','阿轲','镜','诸葛亮','不知火舞','弗洛伦','曹操','元歌','裴擒虎','云中君',
+  '橘右京','影','百里玄策','暃','李白'];
+const PROJECTILE_HITS = ['公孙离','敖隐','百里守约','艾琳','伽罗','后羿','蒙犽','成吉思汗','莱西奥','苍','卢雅那'];
+
+const BAN_RULES = [
+  {k:'dive', w:30, targets:['兰陵王','镜'],
+   match:h=> h.frag && h.main.includes('射手'),
+   reason:h=>({t:`「${h.name}」呆射无位移，怕隐身/爆发刺客绕后切入`, k:'bad'})},
+  {k:'dive', w:18, targets:['澜','司马懿','韩信','阿轲','娜可露露','暃','孙悟空','李白'],
+   match:h=> h.frag && h.main.includes('射手'),
+   reason:h=>({t:`「${h.name}」身板脆，怕高爆发刺客突脸`, k:'bad'})},
+  {k:'hardcc', w:26, targets:['张良','东皇太一','墨子','金蝉'],
+   match:h=> (h.tags.includes('位移') && !(h.frag && h.main.includes('射手'))) || MOBILE_CORE.includes(h.champ),
+   reason:h=>({t:`「${h.name}」多位移/进场花式，怕压制与硬控锁死`, k:'warn'})},
+  {k:'block', w:24, targets:['盾山'],
+   match:h=> PROJECTILE_HITS.includes(h.champ) || (h.main.includes('射手') && !h.tags.includes('位移')),
+   reason:h=>({t:`「${h.name}」输出依赖飞行物/箭矢，怕举盾格挡击落`, k:'warn'})},
+  {k:'true', w:18, targets:['吕布','马可波罗','杨戬'],
+   match:h=> h.tags.includes('护盾') || h.front>=0.8,
+   reason:()=>({t:'我方靠护盾/坦度承伤，怕真伤穿透破盾', k:'warn'})},
+  {k:'purify', w:16, targets:['庄周'],
+   match:(h,base)=> base.ccSum>=1.1,
+   reason:()=>({t:'我方依赖硬控链开团/留人，怕解控全部化解', k:'warn'})}
+];
+
+function recommendBans(selected, pool){
+  if(!selected.length) return {primary:[], backup:[]};
+  const picked = new Set(selected.map(h=>h.champ));
+  const base = evaluate(selected);
+  const byChamp = {};
+  pool.forEach(h=>{ if(!byChamp[h.champ]) byChamp[h.champ]=h; });
+  const acc = {};
+  const addBan = (champ, w, reason, kind)=>{
+    const h = byChamp[champ];
+    if(!h || picked.has(champ)) return;
+    if(!acc[champ]) acc[champ] = {hero:h, score:0, reasons:[], kinds:new Set()};
+    acc[champ].score += w;
+    acc[champ].kinds.add(kind);
+    if(!acc[champ].reasons.some(r=>r.t===reason.t)) acc[champ].reasons.push(reason);
+  };
+  for(const rule of BAN_RULES){
+    const hit = selected.find(h=>rule.match(h, base));
+    if(hit) rule.targets.forEach(t=>addBan(t, rule.w, rule.reason(hit), rule.k));
+  }
+  pool.filter(h=>h.strong && !picked.has(h.champ)).forEach(h=>{
+    if(!acc[h.champ]) acc[h.champ] = {hero:h, score:0, reasons:[], kinds:new Set()};
+    acc[h.champ].score += 8;
+    acc[h.champ].kinds.add('meta');
+    acc[h.champ].reasons.push({t:'S44 版本强势，己方缺明确针对手段，先搬保险', k:'tier'});
+  });
+  const list = Object.values(acc).map(x=>({
+    hero:x.hero, score:Math.min(100, x.score), reasons:x.reasons.slice(0,3), kinds:[...x.kinds]
+  }));
+  list.sort((a,b)=> b.score-a.score || (b.hero.strong?1:0)-(a.hero.strong?1:0));
+  const primary = list.filter(x=> !(x.kinds.length===1 && x.kinds.includes('meta'))).slice(0,6);
+  const backup = list.filter(x=>!primary.includes(x)).slice(0,4);
+  return {primary, backup};
+}
+
+function completeRoster(selected, pool){
+  let roster = selected.slice();
+  const used = new Set(roster.map(h=>h.champ));
+  while(roster.length < 5){
+    const base = evaluate(roster);
+    let best = null, bestVal = -1e9;
+    for(const h of pool){
+      if(used.has(h.champ)) continue;
+      const after = evaluate(roster.concat([h]));
+      const newLane = h.lanes.some(l=>!base.assign.includes(l));
+      const val = after.score + (newLane ? 10 : -8);
+      if(val > bestVal){ bestVal = val; best = h; }
+    }
+    if(!best) break;
+    roster.push(best);
+    used.add(best.champ);
+  }
+  return roster;
+}
+
+if(typeof module !== 'undefined') module.exports = {LANES, LANE_SHORT, assignLanes, evaluate, gapList, recommend, recommendBans, completeRoster};
+
+
+
+</script>
+<script>
+/* ---------- 页面交互 ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initial = h => h.champ.slice(0,1);
+const cls = h => h.main.split('/')[0];
+const COLOR = {S:'#d7b26a', A:'#5fd3b0', B:'#7aa7ff', C:'#e0796a'};
+const STATUS_TXT = {ok:'达标', weak:'偏弱', bad:'缺失'};
+
+/* 分路槽位：用户主动选择英雄放在哪一路 */
+let slots = LANES.map(l => ({lane:l, hero:null}));
+let pendingLane = null;   // 点选空位后，下一位英雄优先放入该路
+let activeIdx = -1;
+
+const entries  = () => slots.filter(s=>s.hero).map(s=>({hero:s.hero, lane:s.lane}));
+const heroes   = () => entries().map(e=>e.hero);
+const assign   = () => entries().map(e=>e.lane);
+const slotAt   = l => slots.find(s=>s.lane===l);
+
+/* ---------- 数据查询 ---------- */
+function findHero(name){ return HEROES.find(h=>h.name===name); }
+
+function searchPool(q){
+  q = q.trim();
+  let list = HEROES.filter(h=>{
+    if(!q) return true;
+    return h.name.includes(q) || h.champ.includes(q) || h.sub.includes(q) || h.note.includes(q);
+  });
+  list.sort((a,b)=>{
+    const sa = (a.strong?1:0) - (b.strong?1:0);
+    if(sa) return -sa;
+    return a.name.length - b.name.length || a.name.localeCompare(b.name,'zh');
+  });
+  return list.slice(0,9);
+}
+
+/* ---------- 渲染：分路槽位 ---------- */
+function renderSlots(){
+  const box = $('#slotGrid');
+  const n = heroes().length;
+  $('#count').textContent = n + ' / 5';
+  box.innerHTML = slots.map(s=>{
+    const h = s.hero;
+    const opts = LANES.map(l=>`<option value="${l}" ${l===s.lane?'selected':''}>${l}</option>`).join('');
+    const cls = ['pslot', h?'on':'', pendingLane===s.lane?'pending':''].filter(Boolean).join(' ');
+    return `
+      <div class="${cls}" data-lane="${s.lane}">
+        <div class="lane-tag">${s.lane}</div>
+        ${h ? `
+          <div class="pslot-hero">
+            <div class="av sm c-${cls2(h)}">${initial(h)}</div>
+            <div class="pslot-meta">
+              <div class="nm">${esc(h.name)}</div>
+              <select class="lane-sel" data-lane="${s.lane}" aria-label="调整${s.lane}分路">${opts}</select>
+            </div>
+            <button class="x" data-remove="${s.lane}" title="移除" aria-label="移除${esc(h.name)}">×</button>
+          </div>`
+        : `<div class="ph">空位 · 点这里，再搜索英雄放入这一路</div>`}
+      </div>`;
+  }).join('');
+}
+
+function cls2(h){ return h.main.split('/')[0]; }
+
+/* ---------- 渲染：体检 ---------- */
+function renderDiag(){
+  const body = $('#diagBody');
+  const note = $('#diagNote');
+  const es = entries();
+  const n = es.length;
+
+  if(!n){
+    note.textContent = '等待选人';
+    body.innerHTML = `
+      <div style="padding:26px 8px 30px;text-align:center;color:var(--dim);font-size:12px;line-height:1.9">
+        <div style="width:64px;height:64px;margin:0 auto 16px;border-radius:50%;border:1px dashed rgba(215,178,106,.35);display:grid;place-items:center;color:var(--gold);font-size:22px;font-family:'Songti SC',serif">检</div>
+        选入英雄后，这里会按<br><span style="color:#cbb98d">前排 · 硬控 · 伤害 · 带线 · 核数</span><br>逐项体检当前阵容。
+      </div>`;
+    return;
+  }
+
+  const m = evaluate(es.map(e=>e.hero), es.map(e=>e.lane));
+  note.textContent = n + ' 人已评估';
+  $('#count').textContent = n + ' / 5';
+
+  const deg = m.score * 3.6;
+  const verdict = m.score>=90 ? '框架完整，可围绕核位做针对性微调'
+    : m.score>=78 ? '基本成型，还差一两块拼图'
+    : m.score>=62 ? '有明显缺口，先补底线再谈针对'
+    : '框架失衡，建议优先补前排与控制';
+  const gaps = gapList(m);
+  const gapLine = gaps.length
+    ? `<span class="gap">待补：${esc(gaps.join('、'))}</span>`
+    : (n < 5
+      ? `<span class="good">现有 ${n} 人已满足底线五条</span><span class="gap">，还需补满 ${5-n} 个位置</span>`
+      : `<span class="good">底线五条全部达标</span>`);
+
+  const slotMap = m.slots.map(s=>`
+    <div class="slot ${s.hero?'on':'empty'}">
+      <div class="ln">${s.lane}</div>
+      <div class="hn">${s.hero?esc(s.hero.champ):'待补'}</div>
+    </div>`).join('');
+
+  const conds = [
+    {s:m.status.front, n:'硬前排', d:'坦边/硬辅，负责视野、承伤与站位'},
+    {s:m.status.cc, n:'稳定硬控', d:'击飞/眩晕/嘲讽/压制，减速不算'},
+    {s:m.status.dmg, n:'伤害均衡', d:`物理 ${Math.round(m.physShare*100)}% · 法术 ${Math.round(m.magShare*100)}%`},
+    {s:m.status.line, n:'带线清线', d:'能单带、推塔或快速清线'},
+    {s:m.status.core, n:'核数 1.5–2.5', d:`当前约 ${m.coreSum.toFixed(1)} 个核，大核计 1、半核 0.5`, label:m.coreSum>2.5?'偏多':undefined},
+    {s:m.status.lane, n:'分路覆盖', d:`已占 ${m.lanesCovered}/5 路${m.dupLanes?` · ${m.dupLanes} 人位置重合`:''}`, partial:n<5},
+    {s:m.status.peel, n:'保人能力', d:m.fragHero?`${m.fragHero.name} 无位移，需要保护`:'当前没有无位移射手压力'}
+  ].map(c=>`
+    <div class="cond ${c.s}">
+      <span class="dot"></span>
+      <div><div class="cn">${c.n}</div><div class="cd">${c.d}</div></div>
+      <span class="st">${c.partial ? '待补' : (c.label || STATUS_TXT[c.s])}</span>
+    </div>`).join('');
+
+  const ps = Math.round(m.physShare*100), ms = 100-ps;
+  const dmgTip = (m.phys===0||m.mag===0)
+    ? `全队只有${m.phys?'物理':'法术'}伤害，对手堆单一抗性就能大幅削弱全队。`
+    : (Math.min(m.physShare,m.magShare) < 0.22
+      ? '伤害构成偏科，容易被一件针对性的抗性装压住。'
+      : '物法双修，对手无法只堆一种抗性。');
+
+  const tips = bpTips(m);
+
+  body.innerHTML = `
+    <div class="score-row">
+      <div class="ring-wrap">
+        <div class="ring" style="--deg:${deg};--ring:${COLOR[m.grade]}"><b>${m.score}</b></div>
+        <span class="grade" style="color:${COLOR[m.grade]};border-color:${COLOR[m.grade]}55">${m.grade} 级</span>
+      </div>
+      <div class="score-copy">
+        <h3>${esc(verdict)}</h3>
+        <p>${gapLine}</p>
+        <p class="sc-note">评分按当前 ${n}/5 人折算，补人后会随之上升</p>
+      </div>
+    </div>
+    <div class="slots">${slotMap}</div>
+    <div class="conds">${conds}</div>
+    <div class="dmg">
+      <div class="dmg-top"><span style="color:#e8c464">物理 <i>${ps}%</i></span><span style="color:#d17fc4">法术 <i>${ms}%</i></span></div>
+      <div class="dmg-bar"><span class="p" style="width:${ps}%"></span><span class="m" style="width:${ms}%"></span></div>
+      <div class="dmg-tip">${esc(dmgTip)}</div>
+    </div>
+    ${tips.length?`<div class="tips"><h4>BP 提示</h4><ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+  `;
+}
+
+/* ---------- BP 提示 ---------- */
+function bpTips(m){
+  const tips = [];
+  const hs = heroes();
+  const champs = hs.map(h=>h.champ);
+  if(m.fragHero){
+    tips.push(`${m.fragHero.name} 是无位移射手，辅助优先张飞 / 太乙真人 / 牛魔，Ban 位可考虑兰陵王、镜这类切入刺客。`);
+  }
+  if(champs.includes('公孙离')){
+    tips.push('公孙离依赖飞行物与纸伞换位，对面有盾山时会被举盾格挡，先手拿需谨慎。');
+  }
+  if(hs.some(h=>['露娜','貂蝉','韩信','镜','马超','上官婉儿','公孙离'].includes(h.champ))){
+    tips.push('队里有高机动核心，对面后手可能拿张良、东皇太一这类压制强控，留一个后手位应对。');
+  }
+  if(m.phys !== 0 && m.mag !== 0){
+    if(m.physShare > 0.74 && hs.length >= 3) tips.push('伤害明显偏物理，对面堆护甲收益高，中单或辅助尽量补法术输出。');
+    if(m.magShare > 0.74 && hs.length >= 3) tips.push('伤害明显偏法术，一件魔女斗篷就能压住全队，需要补物理位。');
+  }
+  if(m.frontMax < 0.8 && hs.length >= 3) tips.push('当前没有硬前排，开团、探草和视野都要靠后手接，选人优先补坦边或硬辅。');
+  if(m.status.line !== 'ok' && hs.length >= 3) tips.push('带线清线偏弱，容易被兵线锁死在家里，边路或打野优先能单带的人。');
+  return tips.slice(0,3);
+}
+
+/* ---------- 渲染：推荐 ---------- */
+function renderRecs(){
+  const list = $('#recList');
+  const note = $('#recNote');
+  const n = heroes().length;
+  $('#autoBtn').disabled = n < 2 || n >= 5;
+
+  if(n < 2){
+    note.textContent = '至少两位英雄';
+    list.innerHTML = `<div class="rec-empty" style="grid-column:1/-1">再选 <b>${2-n}</b> 位英雄，开始推荐<br><span style="color:#5b6578">优先补当前空位，再按缺口匹配程度排序</span></div>`;
+    return;
+  }
+  if(n >= 5){
+    note.textContent = '阵容已满';
+    list.innerHTML = `<div class="rec-empty" style="grid-column:1/-1">五人阵容已满 — 点槽位上的 <b>×</b> 换人，再查看新的补齐建议</div>`;
+    return;
+  }
+
+  const hs = heroes(), asg = assign();
+  const {primary, backup} = recommend(hs, HEROES, asg);
+  const base = evaluate(hs, asg);
+  const uncovered = LANES.filter(l=>!base.assign.includes(l));
+  note.textContent = `基于 ${n} 人 · 空位：${uncovered.join(' / ') || '无'}`;
+
+  if(!primary.length && !backup.length){
+    list.innerHTML = '<div class="rec-empty" style="grid-column:1/-1">没有可推荐的英雄</div>';
+    return;
+  }
+
+  const card = (r, idx, group)=>{
+    const h = r.hero;
+    const why = r.reasons.filter(x=> group===0 ? (r.fillLane || x.k!=='lane') : x.k!=='lane').map(x=>`<span class="wc ${x.k}">${esc(x.t)}</span>`).join('') || '<span class="wc lane">补强同位置</span>';
+    return `
+      <article class="rec-card ${idx===0&&group===0?'rank-1':''}" style="animation-delay:${idx*0.04}s">
+        <div class="rec-top">
+          <div class="av lg c-${cls(h)}">${initial(h)}</div>
+          <div class="rec-id"><h3>${esc(h.name)}</h3><p>${esc(h.main)} · ${esc(h.sub)}</p></div>
+          <div class="rec-sc"><b>${r.degree}</b><span>匹配度</span></div>
+        </div>
+        <div class="rec-lane">补位 <em>${esc(r.lane)}</em><span class="delta">补齐后 ${r.after.score} 分 · +${Math.round(r.delta)}</span></div>
+        <div class="rec-why">${why}</div>
+        <button class="rec-add" data-add="${esc(h.name)}">加入阵容</button>
+      </article>`;
+  };
+
+  let html = '';
+  if(primary.length){
+    html += `<div class="group-label">填补空位 <span>${uncovered.join('、')}</span></div>`;
+    html += primary.map((r,i)=>card(r,i,0)).join('');
+  }
+  if(backup.length){
+    html += `<div class="group-label alt">已有位置 · 替换 / 补强</div>`;
+    html += backup.map((r,i)=>card(r,i,1)).join('');
+  }
+  list.innerHTML = html;
+}
+
+/* ---------- 渲染：推荐禁用 ---------- */
+function renderBans(){
+  const list = $('#banList'), note = $('#banNote');
+  const n = heroes().length;
+  if(!n){
+    note.textContent = '选人后按己方弱点给出禁人建议';
+    list.innerHTML = '<div class="rec-empty" style="grid-column:1/-1">先选入己方英雄，这里会找出<b>克制我方这套阵容</b>、优先建议 Ban 掉的英雄</div>';
+    return;
+  }
+  const {primary, backup} = recommendBans(heroes(), HEROES);
+  note.textContent = `基于 ${n} 人 · 先搬克制我方核心的，再补版本保险`;
+  if(!primary.length && !backup.length){
+    list.innerHTML = '<div class="rec-empty" style="grid-column:1/-1">暂时没有特别针对我方阵容的禁用建议</div>';
+    return;
+  }
+  const card = (r, idx)=>{
+    const h = r.hero;
+    const why = r.reasons.map(x=>`<span class="wc ${x.k}">${esc(x.t)}</span>`).join('');
+    const lane = h.lanes.join(' / ');
+    return `
+      <article class="rec-card ban-card" style="animation-delay:${idx*0.04}s">
+        <div class="rec-top">
+          <div class="av lg c-${cls2(h)}">${initial(h)}</div>
+          <div class="rec-id"><h3>${esc(h.name)}</h3><p>${esc(h.main)} · ${esc(h.sub)}</p></div>
+          <div class="rec-sc"><b>${r.score}</b><span>威胁度</span></div>
+        </div>
+        <div class="rec-lane">建议禁位 <em>${esc(lane)}</em><span class="delta">克制我方弱点</span></div>
+        <div class="rec-why">${why}</div>
+        <span class="ban-tag">建议 Ban 位</span>
+      </article>`;
+  };
+  let html = '';
+  if(primary.length){
+    html += `<div class="group-label">针对我方弱点 · 优先搬 <span>机制上最克制现有英雄</span></div>`;
+    html += primary.map((r,i)=>card(r,i)).join('');
+  }
+  if(backup.length){
+    html += `<div class="group-label alt">其余建议 · 次选 <span>机制补充与版本保险</span></div>`;
+    html += backup.map((r,i)=>card(r,i+primary.length)).join('');
+  }
+  list.innerHTML = html;
+}
+
+function renderAll(){
+  renderSlots();
+  renderDiag();
+  renderRecs();
+  renderBans();
+}
+
+/* ---------- 选人 / 换位 ---------- */
+function addHero(name){
+  const h = findHero(name);
+  if(!h) return;
+  const n = heroes().length;
+  if(n >= 5){ toast('五人阵容已满，先移除一位再选'); return; }
+  if(heroes().some(x=>x.champ === h.champ)){ toast('「'+h.champ+'」已在阵容中，不同形态不能同时上场'); return; }
+  const free = LANES.filter(l=>!slotAt(l).hero);
+  let lane = null;
+  if(pendingLane && free.includes(pendingLane)) lane = pendingLane;
+  if(!lane) lane = h.lanes.find(l=>free.includes(l)) || free[0];
+  slotAt(lane).hero = h;
+  pendingLane = null;
+  renderAll();
+  toast('已加入 '+h.name+' · '+lane);
+}
+
+function moveHero(from, to){
+  if(from === to) return;
+  const a = slotAt(from), b = slotAt(to);
+  b.hero = a.hero; a.hero = null;
+  renderAll();
+}
+
+function removeHero(lane){
+  slotAt(lane).hero = null;
+  if(pendingLane === lane) pendingLane = null;
+  renderAll();
+}
+
+/* ---------- 搜索建议 ---------- */
+function renderSuggest(q){
+  const pool = searchPool(q);
+  const box = $('#suggest');
+  activeIdx = -1;
+  if(!pool.length){
+    box.innerHTML = '<div style="padding:16px;color:#66718a;font-size:12px;text-align:center">没有匹配的英雄</div>';
+    box.classList.add('open');
+    return;
+  }
+  const hs = heroes();
+  box.innerHTML = pool.map(h=>{
+    const picked = hs.some(x=>x.champ===h.champ);
+    const full = hs.length >= 5;
+    const dis = picked || full;
+    const tag = h.strong ? '<span class="sug-tag">S44强势</span>' : '';
+    const right = picked ? '<span class="sug-tag picked">已选</span>' : (full ? '<span class="sug-tag picked">已满</span>' : `<span class="sug-lane">${esc(h.lanes.join(' / '))}</span>`);
+    return `<button class="sug" data-name="${esc(h.name)}" ${dis?'disabled':''}>
+      <div class="av c-${cls(h)}">${initial(h)}</div>
+      <div>
+        <div class="sug-name">${esc(h.name)}${tag}</div>
+        <div class="sug-meta">${esc(h.main)} · ${esc(h.sub)}</div>
+      </div>
+      ${right}
+    </button>`;
+  }).join('');
+  box.classList.add('open');
+}
+
+function closeSuggest(){ $('#suggest').classList.remove('open'); activeIdx = -1; }
+
+function moveActive(dir){
+  const items = [...document.querySelectorAll('.sug:not(:disabled)')];
+  if(!items.length) return;
+  activeIdx = (activeIdx + dir + items.length) % items.length;
+  items.forEach((el,i)=>el.classList.toggle('active', i===activeIdx));
+  const el = items[activeIdx];
+  if(el) el.scrollIntoView({block:'nearest'});
+}
+
+function pickActive(){
+  const items = [...document.querySelectorAll('.sug:not(:disabled)')];
+  const el = activeIdx >= 0 ? items[activeIdx] : items[0];
+  if(!el){ return false; }
+  addHero(el.dataset.name);
+  $('#heroInput').value = '';
+  closeSuggest();
+  return true;
+}
+
+/* ---------- 事件绑定 ---------- */
+$('#heroInput').addEventListener('input', e=>renderSuggest(e.target.value));
+$('#heroInput').addEventListener('focus', e=>renderSuggest(e.target.value));
+$('#heroInput').addEventListener('keydown', e=>{
+  if(e.key === 'ArrowDown'){ e.preventDefault(); moveActive(1); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); moveActive(-1); }
+  else if(e.key === 'Enter'){ e.preventDefault(); pickActive(); }
+  else if(e.key === 'Escape'){ closeSuggest(); }
+});
+$('#suggest').addEventListener('click', e=>{
+  const btn = e.target.closest('.sug');
+  if(!btn || btn.disabled) return;
+  addHero(btn.dataset.name);
+  $('#heroInput').value = '';
+  closeSuggest();
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.search')) closeSuggest();
+});
+$('#slotGrid').addEventListener('change', e=>{
+  const sel = e.target.closest('.lane-sel');
+  if(sel) moveHero(sel.dataset.lane, sel.value);
+});
+$('#slotGrid').addEventListener('click', e=>{
+  const rm = e.target.closest('[data-remove]');
+  if(rm){ removeHero(rm.dataset.remove); return; }
+  if(e.target.closest('.lane-sel')) return;   // 下拉由 change 事件处理
+  const slot = e.target.closest('.pslot[data-lane]');
+  if(!slot) return;
+  const lane = slot.dataset.lane;
+  if(!slotAt(lane).hero){
+    pendingLane = lane;
+    renderSlots();
+    $('#heroInput').focus();
+  }
+});
+$('#recList').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-add]');
+  if(btn) addHero(btn.dataset.add);
+});
+$('#clearBtn').addEventListener('click', ()=>{
+  if(!heroes().length) return;
+  slots = LANES.map(l=>({lane:l, hero:null}));
+  pendingLane = null;
+  renderAll();
+  toast('已清空阵容');
+});
+$('#autoBtn').addEventListener('click', ()=>{
+  if(heroes().length < 2) return;
+  const full = completeRoster(heroes(), HEROES);
+  slots = LANES.map(l=>({lane:l, hero:null}));
+  pendingLane = null;
+  full.forEach(h=>{
+    const free = LANES.filter(l=>!slotAt(l).hero);
+    const lane = h.lanes.find(l=>free.includes(l)) || free[0];
+    if(lane) slotAt(lane).hero = h;
+  });
+  renderAll();
+  toast(heroes().length === 5 ? '已按缺口补满五人' : '没有合适的补齐人选');
+});
+document.querySelectorAll('[data-ex]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    slots = LANES.map(l=>({lane:l, hero:null}));
+    pendingLane = null;
+    btn.dataset.ex.split(',').forEach(n=>{
+      const h = findHero(n);
+      if(h && !heroes().some(x=>x.champ===h.champ)){
+        const free = LANES.filter(l=>!slotAt(l).hero);
+        const lane = h.lanes.find(l=>free.includes(l)) || free[0];
+        if(lane) slotAt(lane).hero = h;
+      }
+    });
+    renderAll();
+    toast('已载入示例：'+btn.textContent);
+  });
+});
+
+/* ---------- 提示 ---------- */
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 1800);
+}
+
+/* ---------- 启动 ---------- */
+renderAll();
+
+</script>
+</body>
+</html>
